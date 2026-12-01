@@ -1,0 +1,86 @@
+/* 全体の基本設定 */
+body {
+    font-family: sans-serif;
+    margin: 0;
+    padding: 20px;
+    background-color: #f9f9f9;
+    color: #333;
+    line-height: 1.6;
+}
+
+header {
+    margin-bottom: 20px;
+}
+
+/* カード風セクション */
+.card {
+    background: #ffffff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.liquor-item {
+    margin-bottom: 20px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 15px;
+}
+
+.liquor-item:last-child {
+    border-bottom: none;
+}
+
+/* ★横並びレイアウト用の枠組 */
+.liquor-content {
+    display: flex;
+    gap: 15px;
+    align-items: flex-start;
+}
+
+/* ★画像サイズの強力固定（!importantを追加） */
+.liquor-img {
+    width: 12px !important;
+    height: 12px !important;
+    object-fit: cover;
+    border-radius: 6px;
+    flex-shrink: 0; /* 画像が縮まないように保護 */
+}
+
+/* リストの余白調整 */
+.liquor-content ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+/* クイズ用ボタン */
+.quiz-btn {
+    display: block;
+    width: 100%;
+    margin: 8px 0;
+    padding: 10px;
+    background-color: #f0f0f0;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 16px;
+}
+
+.quiz-btn:hover {
+    background-color: #e2e2e2;
+}
+
+/* クイズ結果 */
+#quiz-result {
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+.correct {
+    color: #2e7d32;
+}
+
+.incorrect {
+    color: #c62828;
+}
