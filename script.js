@@ -1,4 +1,3 @@
-// 名前, 種類, 度数, 色, 甘, 酸, 苦, 説明
 const I=[
 ["ジン","ベース酒",40,"#cfe3e6",0,0,1,"ジュニパーベリーなどのハーブ香が特徴。すっきりして、カクテルのベースに万能です。"],
 ["ウォッカ","ベース酒",40,"#dbe7ea",0,0,0,"無色でクセが少なく、どんな材料とも合わせやすい。"],
@@ -31,7 +30,7 @@ const fb=i=>{const x=I[i],c=x[3],s="#675d78",body=x[1]==="割り材"
   :`<path d="M34 8h12v18c0 6 14 10 14 26v48a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4V52c0-16 14-20 14-26z" fill="${c}" stroke="${s}" stroke-width="3"/><rect x="26" y="62" width="28" height="24" rx="3" fill="#fff" opacity=".75"/>`;
   return "data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 110"><rect width="80" height="110" fill="#ebe7f2"/>${body}</svg>`)};
 const photoSrc=i=>{const x=I[i],m=B.find(b=>b.cat===x[0]&&b.photo);return m?m.photo:x[9]?x[9]:IMG[x[0]]?"images/"+IMG[x[0]]+".jpg":fb(i)};
-const pic=(i,cls)=>`<img class="${cls}" src="${photoSrc(i)}" alt="${I[i][0]}" loading="lazy" onerror="this.onerror=null;this.src=fb(${i})">`;
+const pic=(i,cls)=>`<img class="${cls}" style="${cls==="thumb"?"width:72px;height:96px":"width:24px;height:33px"};object-fit:cover" src="${photoSrc(i)}" alt="${I[i][0]}" loading="lazy" onerror="this.onerror=null;this.src=fb(${i})">`;
 const PRE=[
 ["ジントニック","定番のさわやかロング",[["ジン",45],["トニックウォーター",120]]],
 ["ハイボール","ウイスキーのソーダ割り",[["ウイスキー",45],["ソーダ",135]]],
@@ -79,7 +78,7 @@ function bot(){
   <textarea id="bd" rows="4" placeholder="説明・メモ（香り、味、好きな飲み方など）" maxlength="500">${esc(F.desc)}</textarea></div></div>
   <div class="row" style="margin-top:12px"><button class="btn" id="bs">保存</button>${F.id?`<button class="btn ghost" id="bx">キャンセル</button>`:""}</div>
   <p class="msg" role="status">${msg}</p><p class="note">写真とメモは、このブラウザの中にだけ保存されます。いつも同じURLで開いてください。</p></div>`;
-  const list=I.filter(x=>B.some(b=>b.cat===x[0])).map(x=>`<h2 style="margin-top:18px">${x[0]}</h2>`+B.filter(b=>b.cat===x[0]).map(b=>`<div class="box item"><img class="thumb" src="${b.photo||fb(idx(b.cat))}" alt=""><div><h3>${esc(b.name)}</h3><div class="sub">度数 ${b.abv===""||b.abv==null?x[2]:esc(b.abv)}%</div><p style="white-space:pre-wrap">${esc(b.desc)||"説明はまだありません。"}</p></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn ghost" data-be="${b.id}">編集</button><button class="btn ghost" data-bd="${b.id}">${delId===b.id?"もう一度押して削除":"削除"}</button></div></div>`).join("")).join("");
+  const list=I.filter(x=>B.some(b=>b.cat===x[0])).map(x=>`<h2 style="margin-top:18px">${x[0]}</h2>`+B.filter(b=>b.cat===x[0]).map(b=>`<div class="box item"><img class="thumb" style="width:72px;height:96px;object-fit:cover" src="${b.photo||fb(idx(b.cat))}" alt=""><div><h3>${esc(b.name)}</h3><div class="sub">度数 ${b.abv===""||b.abv==null?x[2]:esc(b.abv)}%</div><p style="white-space:pre-wrap">${esc(b.desc)||"説明はまだありません。"}</p></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn ghost" data-be="${b.id}">編集</button><button class="btn ghost" data-bd="${b.id}">${delId===b.id?"もう一度押して削除":"削除"}</button></div></div>`).join("")).join("");
   view.innerHTML=form+(B.length?list:`<p class="empty">まだボトルがありません。上のフォームから、お気に入りのお酒を登録しましょう。</p>`);
   $("#bc").onchange=()=>{sync();bot()};
   $("#bp").onchange=e=>{const f=e.target.files[0];if(!f)return;sync();shrink(f,d=>{F.photo=d;msg="";bot()})};
