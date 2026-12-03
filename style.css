@@ -1,3 +1,11 @@
+/* =====================================================
+   カクテル工房 style.css（読みやすい版）
+   上から順に「色 → 基本 → 部品ごと」に並んでいます
+   ===================================================== */
+
+
+/* ---------- 色の設定 ----------
+   ここを書き換えるとアプリ全体の色が変わります */
 :root {
   --bg: #f1f0f5;          /* 背景 */
   --surface: #fff;        /* カードの白 */
@@ -87,4 +95,364 @@ button,
 select,
 input {
   font: inherit;
-  color
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* キーボードで選んだときの枠 */
+:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+
+
+/* ---------- タブ（お酒図鑑 / マイボトル / つくる / レシピ） ---------- */
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tab {
+  background: none;
+  border: 0;
+  padding: 10px 12px;
+  font-weight: 700;
+  color: var(--sub);
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+}
+
+/* 選ばれているタブ */
+.tab[aria-selected="true"] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+
+/* ---------- 横に並べる行と、絞り込みボタン ---------- */
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.chip {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 14px;
+}
+
+/* 選ばれている絞り込みボタン */
+.chip[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
+
+/* ---------- カード（お酒1つ分の枠） ---------- */
+.box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+/* カードの中身を「写真 | 文章 | ボタン」と横に並べる */
+.item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.item h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.sub {
+  color: var(--sub);
+  font-size: 13px;
+}
+
+.item p {
+  margin: 4px 0 8px;
+  font-size: 14px;
+}
+
+/* 文章の部分が、余った幅を使う */
+.item > div:first-of-type {
+  flex: 1;
+}
+
+
+/* ---------- 味のメーター（甘・酸・苦） ---------- */
+.meters {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--sub);
+}
+
+.m {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* メーターの外枠 */
+.m i {
+  display: block;
+  width: 44px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+/* メーターの中身（色のついた部分） */
+.m b {
+  display: block;
+  height: 100%;
+  background: var(--teal);
+}
+
+
+/* ---------- ボタン ---------- */
+.btn {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 0;
+  border-radius: 9px;
+  padding: 8px 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 目立たせないボタン（枠線だけ） */
+.btn.ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+
+/* ---------- 色の丸マーク・写真 ---------- */
+.sw {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  display: inline-block;
+  vertical-align: -2px;
+  margin-right: 6px;
+  border: 1px solid var(--line);
+}
+
+/* カードの写真 */
+.thumb {
+  width: 72px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex: none;
+  border: 1px solid var(--line);
+  background: var(--glass);
+}
+
+/* 材料の行の、小さい写真 */
+.thumb-s {
+  width: 24px;
+  height: 33px;
+  object-fit: cover;
+  border-radius: 5px;
+  flex: none;
+  border: 1px solid var(--line);
+  background: var(--glass);
+}
+
+
+/* ---------- スライダー ---------- */
+/* 「甘さ ----●---- 2」の1行分 */
+.sl {
+  display: grid;
+  grid-template-columns: 3.2em 1fr 2.2em;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+  margin: 4px 0;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+/* 好みに近いレシピの提案ボタン */
+.reco {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.reco button {
+  text-align: left;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+
+
+/* ---------- グラスと材料の行 ---------- */
+/* 「グラス | 材料の一覧」を横に並べる */
+.build {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+/* グラスの形 */
+.glass {
+  width: 110px;
+  height: 210px;
+  flex: none;
+  border: 3px solid var(--sub);
+  border-top-width: 2px;
+  border-radius: 6px 6px 26px 26px;
+  background: var(--glass);
+  display: flex;
+  flex-direction: column-reverse;   /* 最初の材料が下に来る */
+  overflow: hidden;
+}
+
+/* グラスの中の、材料ごとの色の層 */
+.glass div {
+  width: 100%;
+}
+
+.rows {
+  flex: 1;
+  min-width: 220px;
+}
+
+/* 材料1行分 */
+.r {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+.r span.n {
+  flex: 1;
+}
+
+/* ＋ と − のボタン */
+.st {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+/* 「45ml」の表示 */
+.ml {
+  width: 3.6em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 削除の × ボタン */
+.x {
+  background: none;
+  border: 0;
+  color: var(--sub);
+  font-size: 18px;
+}
+
+
+/* ---------- 入力欄 ---------- */
+select,
+input[type=text],
+input[type=number],
+textarea {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px 10px;
+  max-width: 100%;
+  font: inherit;
+}
+
+/* フォームの中では、入力欄を横いっぱいに広げる */
+.rows select,
+.rows input,
+.rows textarea {
+  width: 100%;
+}
+
+textarea {
+  resize: vertical;
+}
+
+
+/* ---------- 度数などの数字の表示 ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px 16px;
+  margin-top: 14px;
+}
+
+/* 大きい数字 */
+.big {
+  font-family: "Shippori Mincho", serif;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1.2;
+}
+
+
+/* ---------- 小さい文字・メッセージ・フッター ---------- */
+.note {
+  font-size: 12px;
+  color: var(--sub);
+  margin-top: 8px;
+}
+
+/* 「保存しました」などのお知らせ */
+.msg {
+  color: var(--teal);
+  font-size: 14px;
+  min-height: 1.4em;
+  margin: 6px 0 0;
+}
+
+/* データがないときの文章 */
+.empty {
+  color: var(--sub);
+  text-align: center;
+  padding: 18px 0;
+}
+
+footer {
+  margin-top: 22px;
+  color: var(--sub);
+  font-size: 12px;
+  text-align: center;
+}
