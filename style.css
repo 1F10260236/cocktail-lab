@@ -1,20 +1,21 @@
-/* ===== 色などの設定 ===== */
 :root {
-  --bg: #f1f0f5;
-  --surface: #fff;
-  --ink: #241a33;
-  --sub: #675d78;
-  --line: #d9d4e3;
-  --accent: #8e3b5e;
-  --on-accent: #fff;
-  --teal: #2a7f86;
-  --glass: #e9e6f0;
+  --bg: #f1f0f5;          /* 背景 */
+  --surface: #fff;        /* カードの白 */
+  --ink: #241a33;         /* 文字の色 */
+  --sub: #675d78;         /* 薄めの文字 */
+  --line: #d9d4e3;        /* 枠線 */
+  --accent: #8e3b5e;      /* メインの色（ボタンなど） */
+  --on-accent: #fff;      /* メインの色の上に乗せる文字 */
+  --teal: #2a7f86;        /* 味メーターなどの色 */
+  --glass: #e9e6f0;       /* グラスや写真の下地 */
+
+  /* スマホの上下の切れ込み部分をよける設定 */
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* ダークモード */
+/* スマホがダークモードのときの色 */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #1a1424;
@@ -30,9 +31,10 @@
   }
 }
 
-/* ===== 基本 ===== */
+
+/* ---------- 基本の設定 ---------- */
 * {
-  box-sizing: border-box;
+  box-sizing: border-box;   /* 枠線や余白を幅に含めて計算する */
 }
 
 html {
@@ -47,12 +49,15 @@ body {
   line-height: 1.7;
 }
 
+/* 中身を中央に寄せて、横幅を広げすぎない */
 main {
   max-width: 680px;
   margin: 0 auto;
   padding: 18px 16px 40px;
 }
 
+
+/* ---------- 見出しと文章 ---------- */
 h1,
 h2,
 .serif {
@@ -70,302 +75,16 @@ h2 {
   margin: 0 0 10px;
 }
 
+/* タイトルの下の説明文 */
 .lead {
   color: var(--sub);
   margin: 0 0 16px;
   font-size: 14px;
 }
 
+/* ボタンや入力欄にも、ページと同じ文字を使う */
 button,
 select,
 input {
   font: inherit;
-  color: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-:focus-visible {
-  outline: 3px solid var(--teal);
-  outline-offset: 2px;
-}
-
-/* ===== タブ ===== */
-.tabs {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid var(--line);
-}
-
-.tab {
-  background: none;
-  border: 0;
-  padding: 10px 16px;
-  font-weight: 700;
-  color: var(--sub);
-  border-bottom: 3px solid transparent;
-  margin-bottom: -1px;
-}
-
-.tab[aria-selected="true"] {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
-}
-
-/* ===== 絞り込みボタン ===== */
-.row {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 12px;
-}
-
-.chip {
-  border: 1px solid var(--line);
-  background: var(--surface);
-  border-radius: 999px;
-  padding: 5px 14px;
-  font-size: 14px;
-}
-
-.chip[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--accent);
-}
-
-/* ===== カード ===== */
-.box {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 16px;
-  margin-bottom: 14px;
-}
-
-.item {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: flex-start;
-}
-
-.item h3 {
-  margin: 0;
-  font-size: 17px;
-}
-
-.item p {
-  margin: 4px 0 8px;
-  font-size: 14px;
-}
-
-.sub {
-  color: var(--sub);
-  font-size: 13px;
-}
-
-/* ===== 味のメーター ===== */
-.meters {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  font-size: 12px;
-  color: var(--sub);
-}
-
-.m {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.m i {
-  display: block;
-  width: 44px;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--line);
-  overflow: hidden;
-}
-
-.m b {
-  display: block;
-  height: 100%;
-  background: var(--teal);
-}
-
-/* ===== ボタン ===== */
-.btn {
-  background: var(--accent);
-  color: var(--on-accent);
-  border: 0;
-  border-radius: 9px;
-  padding: 8px 14px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.btn.ghost {
-  background: transparent;
-  color: var(--ink);
-  border: 1px solid var(--line);
-}
-
-/* ===== 色の丸いマーク ===== */
-.sw {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  display: inline-block;
-  vertical-align: -2px;
-  margin-right: 6px;
-  border: 1px solid var(--line);
-}
-
-/* ===== 好みスライダー ===== */
-.sl {
-  display: grid;
-  grid-template-columns: 3.2em 1fr 2.2em;
-  gap: 10px;
-  align-items: center;
-  font-size: 14px;
-  margin: 4px 0;
-}
-
-input[type=range] {
-  width: 100%;
-  accent-color: var(--accent);
-}
-
-.reco {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 10px;
-}
-
-.reco button {
-  text-align: left;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 8px 12px;
-}
-
-/* ===== グラスと材料 ===== */
-.build {
-  display: flex;
-  gap: 18px;
-  flex-wrap: wrap;
-}
-
-.glass {
-  width: 110px;
-  height: 210px;
-  flex: none;
-  border: 3px solid var(--sub);
-  border-top-width: 2px;
-  border-radius: 6px 6px 26px 26px;
-  background: var(--glass);
-  display: flex;
-  flex-direction: column-reverse;
-  overflow: hidden;
-}
-
-.glass div {
-  width: 100%;
-}
-
-.rows {
-  flex: 1;
-  min-width: 220px;
-}
-
-.r {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-  font-size: 15px;
-}
-
-.r span.n {
-  flex: 1;
-}
-
-.st {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-}
-
-.ml {
-  width: 3.6em;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-.x {
-  background: none;
-  border: 0;
-  color: var(--sub);
-  font-size: 18px;
-}
-
-/* ===== 入力欄 ===== */
-select,
-input[type=text] {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  padding: 8px 10px;
-  max-width: 100%;
-}
-
-/* ===== 数値表示 ===== */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px 16px;
-  margin-top: 14px;
-}
-
-.big {
-  font-family: "Shippori Mincho", serif;
-  font-size: 26px;
-  font-weight: 800;
-  color: var(--accent);
-  line-height: 1.2;
-}
-
-.note {
-  font-size: 12px;
-  color: var(--sub);
-  margin-top: 8px;
-}
-
-.msg {
-  color: var(--teal);
-  font-size: 14px;
-  min-height: 1.4em;
-  margin: 6px 0 0;
-}
-
-.empty {
-  color: var(--sub);
-  text-align: center;
-  padding: 18px 0;
-}
-
-footer {
-  margin-top: 22px;
-  color: var(--sub);
-  font-size: 12px;
-  text-align: center;
-}
+  color
