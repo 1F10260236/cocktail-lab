@@ -1,3 +1,11 @@
+/* =====================================================
+   カクテル工房 style.css（読みやすい版）
+   上から順に「色 → 基本 → 部品ごと」に並んでいます
+   ===================================================== */
+
+
+/* ---------- 色の設定 ----------
+   ここを書き換えるとアプリ全体の色が変わります */
 :root {
   --bg: #f1f0f5;          /* 背景 */
   --surface: #fff;        /* カードの白 */
@@ -526,11 +534,11 @@ footer {
   border-radius: 4px;
 }
 
-/* ---------- 「ジンを学ぶ」ボタン ---------- */
+/* ---------- 「ジンを学ぶ」ボタン（青緑色で、ほかのボタンと区別する） ---------- */
 .learn {
   display: block;
   width: 100%;
-  margin-top: 10px;
+  max-width: 8.5em;
   padding: 10px 12px;
   text-align: left;
   background: var(--teal);
@@ -567,5 +575,10 @@ footer {
     flex: 1 1 100%;
     flex-direction: row !important;
     flex-wrap: wrap;
+  }
+
+  .learn {
+    max-width: none;
+    flex: 1 1 100%;
   }
 }
