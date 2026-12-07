@@ -1,3 +1,4 @@
+// 名前, 種類, 度数, 色, 甘, 酸, 苦, 説明
 const I=[
 ["ジン","ベース酒",40,"#cfe3e6",0,0,1,"ジュニパーベリーなどのハーブ香が特徴。すっきりして、カクテルのベースに万能です。"],
 ["ウォッカ","ベース酒",40,"#dbe7ea",0,0,0,"無色でクセが少なく、どんな材料とも合わせやすい。"],
@@ -222,7 +223,7 @@ function qStart(){
   GQ.list=shuf(p).slice(0,10).map(o=>({...o,o:shuf(o.q[2])}));
   GQ.i=0;GQ.sc=0;GQ.pick=-1;GQ.done=false;GQ.fl=false;
 }
-function gHist(){return `<p class="note" style="margin:0 0 10px">年号や由来には諸説あるものがあります。お店のやり方に合わせて、自分の言葉で話せるようにしましょう。</p>`+GH.map(h=>`<div class="box item"><span class="yr">${h[0]}</span><div><h3>${h[1]}</h3><p>${h[2]}</p>${h[3]?`<div class="tip">${h[3]}</div>`:""}</div></div>`).join("")}
+function gHist(){return `<p class="note" style="margin:0 0 10px">年号や由来には諸説あるものがあります。お店のやり方に合わせて、自分の言葉で話せるようにしましょう。</p>`+GH.map(h=>`<div class="box"><div class="yr">${h[0]}</div><h3 style="margin:0 0 4px;font-size:17px">${h[1]}</h3><p style="margin:0;font-size:14px">${h[2]}</p>${h[3]?`<div class="tip">${h[3]}</div>`:""}</div>`).join("")}
 const gSec=(t,a)=>`<h2 style="margin-top:16px">${t}</h2>`+a.map(x=>`<div class="box"><h3 style="margin:0 0 4px;font-size:16px">${x[0]}</h3><p style="margin:0;font-size:14px">${x[1]}</p></div>`).join("");
 function gTypes(){return gSec("スタイル",GS)+gSec("法律上の定義",GL)+gSec("製法",GP)+gSec("ボタニカル",GB)}
 function gCock(){return `<p class="note" style="margin:0 0 10px">分量は目安です。お店ごとのレシピに合わせて覚えてください。</p>`+GCK.map((c,k)=>`<div class="box"><h3 style="margin:0">${c[0]}</h3><div class="sub">${c[1]}</div><p style="margin:6px 0;font-size:14px">${c[2]}</p><div class="sub">グラス：${c[3]}・飾り：${c[4]}</div><div class="tip">${c[5]}</div>${c[6]?`<button class="btn ghost" style="margin-top:8px" data-mk="${k}">つくる画面で試す</button>`:""}</div>`).join("")}
@@ -268,7 +269,7 @@ function gin(){
 function lib(){
   const ks=["すべて","ベース酒","リキュール","割り材"];
   view.innerHTML=gForm()+`<div class="row">${ks.map(k=>`<button class="chip" aria-pressed="${k===kind}" data-k="${k}">${k}</button>`).join("")}</div>`+
-  I.map((x,i)=>({x,i})).filter(o=>kind==="すべて"||o.x[1]===kind).map(({x,i})=>`<div class="box item">${pic(i,"thumb")}<div><h3>${x[0]}</h3><div class="sub">${x[1]}・${x[2]?"度数 "+x[2]+"%":"ノンアルコール"}</div><p>${x[7]}</p>${B.some(b=>b.cat===x[0])?`<div class="sub" style="margin-bottom:6px">マイボトル ${B.filter(b=>b.cat===x[0]).length}本</div>`:""}<div class="meters">${meter("甘",x[4])}${meter("酸",x[5])}${meter("苦",x[6])}</div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn" data-a="${i}">入れてみる</button><button class="btn ghost" data-bt="${i}">ボトル登録</button>${x[0]==="ジン"?`<button class="btn" data-gin="1">ジンを学ぶ</button>`:""}${x[8]?`<button class="btn ghost" data-le="${i}">編集</button><button class="btn ghost" data-ld="${i}">${delLid===x[8]?"もう一度押して削除":"削除"}</button>`:""}</div></div>`).join("");
+  I.map((x,i)=>({x,i})).filter(o=>kind==="すべて"||o.x[1]===kind).map(({x,i})=>`<div class="box item">${pic(i,"thumb")}<div><h3>${x[0]}</h3><div class="sub">${x[1]}・${x[2]?"度数 "+x[2]+"%":"ノンアルコール"}</div><p>${x[7]}</p>${B.some(b=>b.cat===x[0])?`<div class="sub" style="margin-bottom:6px">マイボトル ${B.filter(b=>b.cat===x[0]).length}本</div>`:""}<div class="meters">${meter("甘さ",x[4])}${meter("酸味",x[5])}${meter("苦味",x[6])}</div>${x[0]==="ジン"?`<button class="learn" data-gin="1">ジンを学ぶ →<span>歴史・種類と製法・カクテル・クイズ</span></button>`:""}</div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn" data-a="${i}">入れてみる</button><button class="btn ghost" data-bt="${i}">ボトル登録</button>${x[8]?`<button class="btn ghost" data-le="${i}">編集</button><button class="btn ghost" data-ld="${i}">${delLid===x[8]?"もう一度押して削除":"削除"}</button>`:""}</div></div>`).join("");
   document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{kind=b.dataset.k;msg="";lib()});
   document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{add(+b.dataset.a);tab="make";msg="材料に追加しました。";render()});
   document.querySelectorAll("[data-bt]").forEach(b=>b.onclick=()=>{F={...blank(),cat:I[+b.dataset.bt][0]};tab="bot";msg="";render()});
@@ -316,5 +317,3 @@ function rec(){
   document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{mine.splice(+b.dataset.x,1);save(mine);rec()});
 }
 render();
-
-
