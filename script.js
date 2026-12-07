@@ -316,3 +316,5 @@ function rec(){
   document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{mine.splice(+b.dataset.x,1);save(mine);rec()});
 }
 render();
+
+
