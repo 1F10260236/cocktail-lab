@@ -1,11 +1,3 @@
-/* =====================================================
-   カクテル工房 style.css（読みやすい版）
-   上から順に「色 → 基本 → 部品ごと」に並んでいます
-   ===================================================== */
-
-
-/* ---------- 色の設定 ----------
-   ここを書き換えるとアプリ全体の色が変わります */
 :root {
   --bg: #f1f0f5;          /* 背景 */
   --surface: #fff;        /* カードの白 */
@@ -455,4 +447,125 @@ footer {
   color: var(--sub);
   font-size: 12px;
   text-align: center;
+}
+
+
+/* ---------- ジン学習 ---------- */
+/* タブが増えても、横にスクロールして使えるようにする */
+.tabs {
+  overflow-x: auto;
+}
+
+.tab {
+  white-space: nowrap;
+}
+
+/* 年表の「年」の部分 */
+.yr {
+  font-family: "Shippori Mincho", serif;
+  font-weight: 800;
+  color: var(--accent);
+  font-size: 15px;
+  margin-bottom: 2px;
+}
+
+/* 「お客様への一言」や解説の枠 */
+.tip {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--teal);
+  background: var(--bg);
+  font-size: 13px;
+}
+
+/* クイズの選択肢 */
+.opt {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+
+.opt.ok {
+  border: 2px solid var(--teal);
+  font-weight: 700;
+}
+
+.opt.ng {
+  border: 2px solid var(--accent);
+}
+
+
+/* ---------- スマホで見やすい味メーター ---------- */
+/* ラベルを上、バーを下に並べて、幅いっぱいに表示する */
+.meters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+  gap: 8px 14px;
+}
+
+.m {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.m i {
+  width: 100%;
+  height: 7px;
+  border-radius: 4px;
+}
+
+.m b {
+  border-radius: 4px;
+}
+
+/* ---------- 「ジンを学ぶ」ボタン ---------- */
+.learn {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 12px;
+  text-align: left;
+  background: var(--teal);
+  color: #fff;
+  border: 0;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.learn span {
+  display: block;
+  font-weight: 400;
+  font-size: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .learn {
+    color: #06201f;
+  }
+}
+
+/* ---------- スマホ：カードのボタンを下の段に ---------- */
+@media (max-width: 560px) {
+  .item {
+    flex-wrap: wrap;
+  }
+
+  .item > div:first-of-type {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .item > div:last-child:not(:first-of-type) {
+    flex: 1 1 100%;
+    flex-direction: row !important;
+    flex-wrap: wrap;
+  }
 }
