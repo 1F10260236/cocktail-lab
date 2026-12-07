@@ -1,4 +1,3 @@
-// 名前, 種類, 度数, 色, 甘, 酸, 苦, 説明
 const I=[
 ["ジン","ベース酒",40,"#cfe3e6",0,0,1,"ジュニパーベリーなどのハーブ香が特徴。すっきりして、カクテルのベースに万能です。"],
 ["ウォッカ","ベース酒",40,"#dbe7ea",0,0,0,"無色でクセが少なく、どんな材料とも合わせやすい。"],
@@ -55,10 +54,10 @@ const meter=(l,v)=>`<span class="m">${l}<i><b style="width:${v/5*100}%"></b></i>
 const load=()=>{try{return JSON.parse(localStorage.getItem("my-cocktails"))||[]}catch(e){return[]}};
 const save=a=>{try{localStorage.setItem("my-cocktails",JSON.stringify(a));return true}catch(e){return false}};
 function tabs(){
-  $("#tabs").innerHTML=[["lib","お酒図鑑"],["bot","マイボトル"],["make","つくる"],["rec","レシピ"]].map(t=>`<button class="tab" role="tab" aria-selected="${tab===t[0]}" data-t="${t[0]}">${t[1]}</button>`).join("");
+  $("#tabs").innerHTML=[["lib","お酒図鑑"],["bot","マイボトル"],["make","つくる"],["rec","レシピ"]].map(t=>`<button class="tab" role="tab" aria-selected="${tab===t[0]||(t[0]==="lib"&&tab==="gin")}" data-t="${t[0]}">${t[1]}</button>`).join("");
   document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.t;msg="";render()});
 }
-function render(){tabs();tab==="lib"?lib():tab==="bot"?bot():tab==="make"?make():rec()}
+function render(){tabs();tab==="lib"?lib():tab==="bot"?bot():tab==="gin"?gin():tab==="make"?make():rec()}
 function add(i){const ex=M.find(r=>r.i===i);if(ex)ex.ml+=15;else M.push({i,ml:I[i][1]==="割り材"?60:30})}
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function blank(){return{id:null,cat:"ジン",name:"",abv:"",desc:"",photo:""}}
@@ -134,13 +133,146 @@ function gBind(){
     msg=saveL()?"「"+nm+"」を登録しました。":"保存できませんでした。写真が多すぎるかもしれません。";
     showG=false;G=gblank();lib()};
 }
+// ===== ジン学習 =====
+// [年, 見出し, 説明, お客様への一言]
+const GH=[
+["1600年代","オランダでジュネヴァが広まる","ジュニパー（セイヨウネズ）で風味づけした薬用の蒸溜酒。麦芽の酒（モルトワイン）がベースで、ジンの前身です。","「ジンのご先祖は、オランダのジュネヴァなんですよ」"],
+["1689年ごろ","ジュネヴァがイギリスへ","オランダ出身のウィリアム3世が王位についた頃、ジュネヴァがイギリスで広まり、国内の蒸溜も盛んになります。",""],
+["1720〜1751年ごろ","ジン・クレイズ（ジン狂乱）","安いジンがロンドンにあふれ、社会問題に。「母の破滅（Mother’s Ruin）」と呼ばれました。ホガースの版画『ジン・レーン』（1751年）が有名です。","「昔のロンドンでは、ジンが社会問題になったほど流行したんです」"],
+["1736〜1751年","ジン法","1736年の高税・免許制は守られず、1743年に廃止。1751年の新しいジン法（と穀物の値上がり）で、ブームは収まりました。",""],
+["1769年","ゴードンズの誕生","アレクサンダー・ゴードンがロンドンのサザークに蒸溜所を開きました。のちに世界的なブランドになります。",""],
+["1793年","プリマス・ジン","イギリス最古の現役ジン蒸溜所として知られます。根のボタニカルが生む、まろやかで土っぽい味わいが特徴です。",""],
+["1830年ごろ","連続式蒸溜機の登場","イーニアス・コフィーが改良して特許を取得（1830〜31年とされます）。クリーンな原酒を大量に造れるようになり、ロンドン・ドライの土台になりました。同じ1830年にタンカレーも創業しています。","「今のすっきりしたジンは、この蒸溜機のおかげなんです」"],
+["19世紀","海軍とインドで広がる","海軍の士官はジンとビターズ（ピンク・ジン）を、英領インドでは、キニーネ入りのトニックウォーターと合わせて飲みました。これがジントニックの始まりです。","「ジントニックは、もともと薬代わりの飲み方だったんですよ」"],
+["1860年代","ビーフィーターのルーツ","ジェームズ・バロウが1863年にチェルシー蒸溜所を買い取ったのが始まりです。ロンドン・ドライの代表格になります。",""],
+["1920〜1933年","アメリカの禁酒法","密造酒の時代に、質の悪い酒を飲みやすくするためカクテルが発展した、と言われます。",""],
+["1987年","ボンベイ・サファイア","青い瓶と、10種のボタニカルを前面に出して再出発。プレミアムジンの流れをつくりました。",""],
+["1993年","ネイビーストレングスの名称","高アルコール（約57%）のジンを売り出すため、プリマスが使い始めた言葉です。法的な定義はありません。",""],
+["1999年","ヘンドリックス登場","キュウリとバラの香りを加えた個性派。ジュニパー以外を主役にする流れを広げました。",""],
+["2000年代〜","クラフトジンの時代","小さな蒸溜所が、地域のボタニカルで個性を出すようになります。日本でも、柚子、山椒、煎茶、桜などを使ったジンが増えています。",""]
+];
+const GS=[
+["ロンドン・ドライ","蒸溜時にボタニカルを加え、蒸溜後は水と微量の糖だけ。ジュニパー主体で辛口です。ビーフィーター、タンカレー、ゴードンズなど。"],
+["プリマス","プリマスの蒸溜所で造られるスタイル。ジュニパーは控えめで、根のボタニカルによるまろやかで土っぽい味わいです。"],
+["オールド・トム","ロンドン・ドライより甘みのあるスタイル。ジュネヴァとの橋渡し役で、トム・コリンズに使われていたジンです。"],
+["ジュネヴァ","オランダ・ベルギーの伝統酒。モルトワイン由来の、麦芽の風味があります。"],
+["ネイビーストレングス","約57%以上の高アルコール。名称は1990年代にプリマスが広めたもので、法的な定義はありません。"],
+["クラフト／コンテンポラリー","ジュニパー以外（柑橘、花、和のハーブなど）を主役にした個性派です。"],
+["スロージン","スロー（リンボク）の実をジンに漬けたリキュール。度数は低めで甘く、ジンとは別のカテゴリーです。"]
+];
+const GL=[
+["EUの定義","ジュニパーの風味が主体であること、農作物由来のアルコールであること、最低37.5%で瓶詰めすること（米国は40%以上）。香料を後から混ぜただけのものは、蒸溜ジンとは区別されます。"],
+["ロンドン・ドライ（ロンドン・ジン）","天然素材のみを使い、蒸溜後に加えてよいのは水と少量の糖（1Lあたり0.1g以下）だけ。着色もできません。『ロンドン産』という意味ではなく、製法の名前です。"]
+];
+const GP=[
+["蒸溜","ベースは中性スピリッツ。ボタニカルを加えて蒸溜し、香りを移します。単式蒸溜器は個性が出やすく、連続式はクリアな原酒になります。"],
+["浸漬（マセレーション）","ボタニカルをアルコールに漬けてから蒸溜します。ビーフィーターは、約24時間漬け込むことで知られます。"],
+["蒸気浸透","バスケットに入れたボタニカルに蒸気を通して、軽やかな香りを移す方法。ボンベイ・サファイアで知られます。"],
+["香料を加えただけのジン","スピリッツに香料を混ぜて造るジンもあり、蒸溜ジンとは区別されます。"]
+];
+const GB=[
+["ジュニパーベリー","ジンの主役。松やハーブのようなすっきりした香りで、必ず使われます。"],
+["コリアンダーシード","柑橘のような爽やかさと、ほのかなスパイス感。"],
+["アンジェリカルート","土っぽい香り。香りをまとめて持続させる役も担います。"],
+["オリスルート","花のような香り。こちらも香りを定着させる役です。"],
+["柑橘ピール","レモンやオレンジの爽やかさ。"],
+["リコリス","ほのかな甘みと、まろやかな奥行き。"],
+["シナモン・カシア","温かみのあるスパイスの香り。"],
+["和のボタニカル","柚子、山椒、煎茶、桜など。たとえばROKU（サントリー）は、桜や煎茶、玉露、山椒、柚子などを使っています。"]
+];
+// [名前, 材料, 作り方, グラス, 飾り, 豆知識, つくる画面用の材料]
+const GCK=[
+["ジントニック","ジン45ml／トニックウォーター90〜120ml","氷を入れたグラスにジンを注ぎ、トニックで満たして軽く混ぜる（ビルド）","ハイボールグラス","ライム","炭酸が抜けないよう、混ぜすぎないのがコツ。",[["ジン",45],["トニックウォーター",105]]],
+["マティーニ","ジン60ml／ドライベルモット10ml","氷と一緒に静かにかき混ぜて冷やし、グラスに注ぐ（ステア）","カクテルグラス","オリーブまたはレモンピール","ベルモットの量で辛さが変わります。お客様の好みを聞いて調整します。",[["ジン",60],["ドライベルモット",10]]],
+["ネグローニ","ジン30ml／カンパリ30ml／スイートベルモット30ml","氷を入れたグラスで混ぜる（ビルドまたはステア）","ロックグラス","オレンジ","1919年ごろ、フィレンツェでカミッロ・ネグローニ伯爵が考案したと伝わります（諸説）。",[["ジン",30],["カンパリ",30],["スイートベルモット",30]]],
+["ギムレット","ジン45ml／ライムジュース15〜20ml","シェイカーで十分に冷やして注ぐ（シェイク）","カクテルグラス","なし、またはライム","ライムのシロップ（ライムコーディアル）を使うのが伝統的とされます。",[["ジン",45],["ライムジュース",15],["シュガーシロップ",5]]],
+["ジン・フィズ","ジン45ml／レモンジュース20ml／シロップ10ml／ソーダ","シェイクしてグラスに注ぎ、ソーダで満たす","タンブラー","レモン","名前は、ソーダの泡立つ音に由来すると言われます。",[["ジン",45],["レモンジュース",20],["シュガーシロップ",10],["ソーダ",60]]],
+["トム・コリンズ","ジン45ml／レモンジュース20ml／シロップ10ml／ソーダ","氷を入れた背の高いグラスで材料を合わせ、ソーダで満たす","コリンズグラス","レモン、チェリー","もともとはオールド・トムで作られたカクテルです。",[["ジン",45],["レモンジュース",20],["シュガーシロップ",10],["ソーダ",90]]],
+["フレンチ75","ジン30ml／レモンジュース15ml／シロップ10ml／シャンパン","シェイクしてグラスに注ぎ、シャンパンで満たす","シャンパンフルート","レモンピール","第一次世界大戦で使われた、フランスの75mm野砲にちなむ名前です。",null],
+["ホワイトレディ","ジン30ml／コアントロー15ml／レモンジュース15ml","シェイカーで冷やして注ぐ（シェイク）","カクテルグラス","なし","きりっとした酸味。ジンの香りがよく分かる一杯です。",[["ジン",30],["コアントロー",15],["レモンジュース",15]]]
+];
+// [ジャンル, 問題, [正解, 不正解...], 解説]
+const QS=[
+["歴史","ジンの前身とされる、オランダの蒸溜酒は？",["ジュネヴァ","アクアビット","カルヴァドス","グラッパ"],"ジュニパーで風味づけしたオランダのジュネヴァが、ジンのルーツです。"],
+["歴史","ジュネヴァのベースになる原料酒は？",["モルトワイン（麦芽の酒）","ぶどうの蒸溜酒","サトウキビの糖蜜","じゃがいもの蒸溜酒"],"麦芽を使ったモルトワインがベースなので、ウイスキーのような麦芽の風味があります。"],
+["歴史","安いジンが社会問題になった、18世紀ロンドンの現象は？",["ジン・クレイズ","ジン・ラッシュ","ジン・ブーム","ジン・フィーバー"],"1720年ごろから1751年にかけての、ジン・クレイズ（ジン狂乱）です。"],
+["歴史","ジン・クレイズを収める決め手になったとされる法律は？",["1751年のジン法","1736年のジン法","1830年のビアハウス法","1920年の禁酒法"],"1736年のジン法は守られず廃止され、1751年の新しいジン法（と穀物の値上がり）で収まりました。"],
+["歴史","連続式蒸溜機を改良し、特許を取った人物は？",["イーニアス・コフィー","ジェームズ・バロウ","アレクサンダー・ゴードン","チャールズ・タンカレー"],"アイルランド出身のイーニアス・コフィー。クリーンな原酒を大量に造れるようになり、ロンドン・ドライの土台になりました。"],
+["歴史","「ネイビーストレングス」という呼び名を広めたのは？",["1990年代のプリマス","18世紀の英国海軍","1830年のタンカレー","1987年のボンベイ・サファイア"],"約57%のジンを売り出すため、1993年にプリマスが使った言葉で、法的な定義はありません。"],
+["種類・製法","ジンを名乗るうえで、風味の主体でなければならないものは？",["ジュニパー","柑橘","コリアンダー","アンジェリカ"],"EUの定義では、ジュニパーの風味が主体であることが必要です。"],
+["種類・製法","EUでジンとして瓶詰めできる最低アルコール度数は？",["37.5%","30%","40%","45%"],"EUは37.5%、米国は40%以上です。"],
+["種類・製法","「ロンドン・ドライ」の正しい説明は？",["製法の名前で、ロンドン産とは限らない","ロンドンで造られたジンだけを指す","甘口のジンを指す","蒸溜せずに香料を混ぜたジン"],"蒸溜時に天然のボタニカルを加え、蒸溜後は水と微量の糖（1Lあたり0.1g以下）だけを加える製法の名前です。"],
+["種類・製法","やや甘みのあるスタイルで、トム・コリンズにもともと使われたジンは？",["オールド・トム","プリマス","ジュネヴァ","ネイビーストレングス"],"オールド・トムは、ロンドン・ドライより甘いスタイルのジンです。"],
+["種類・製法","ジントニックの苦みのもとになる成分は？",["キニーネ","カフェイン","タンニン","ホップ"],"トニックウォーターの苦みはキニーネ。もともとは薬として飲まれていました。"],
+["種類・製法","香りを定着させる役もある、土っぽい香りの根のボタニカルは？",["アンジェリカルート","ライムピール","カルダモン","ミント"],"アンジェリカやオリスの根は、香りをまとめて長持ちさせる役としても使われます。"],
+["種類・製法","ボタニカルに蒸気を通して香りづけする製法の名前は？",["蒸気浸透","冷却濾過","樽熟成","加糖"],"バスケットに入れたボタニカルに蒸気を通して、香りを移す方法です。"],
+["カクテル","ネグローニの材料の組み合わせは？",["ジン・カンパリ・スイートベルモット","ジン・ドライベルモット・オリーブ","ジン・ライム・ソーダ","ジン・トニック・ライム"],"各30mlが基本。氷を入れたグラスで混ぜ、オレンジを添えます。"],
+["カクテル","マティーニの基本の材料は？",["ジンとドライベルモット","ジンとスイートベルモット","ウォッカとカンパリ","ジンとトニック"],"ジンとドライベルモットを、氷と一緒にステアして作ります。"],
+["カクテル","フレンチ75に使うお酒は？",["シャンパン（スパークリングワイン）","トニックウォーター","コーラ","日本酒"],"ジン、レモン、シロップにシャンパンを注ぎます。"],
+["カクテル","トム・コリンズの材料は？",["ジン・レモン・シロップ・ソーダ","ジン・ライム・トニック","ジン・オレンジ・コーラ","ラム・ミント・ソーダ"],"ジンにレモンジュースとシロップを合わせ、ソーダで満たします。"],
+["カクテル","ギムレットの基本の材料は？",["ジンとライム","ジンとレモンとシャンパン","ジンとカンパリ","ジンとトニック"],"ジンとライムジュース（またはライムコーディアル）をシェイクして作ります。"]
+];
+let gsub="hist",GQ={mode:"quiz",cat:"すべて",wrongOnly:false,list:[],i:0,sc:0,pick:-1,done:false,fl:false,started:false};
+const shuf=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+function qWrong(){try{return JSON.parse(localStorage.getItem("gin-wrong"))||[]}catch(e){return[]}}
+function qSaveWrong(a){try{localStorage.setItem("gin-wrong",JSON.stringify(a))}catch(e){}}
+function qStart(){
+  const w=qWrong();
+  const p=QS.map((q,k)=>({q,k})).filter(o=>(GQ.cat==="すべて"||o.q[0]===GQ.cat)&&(!GQ.wrongOnly||w.includes(o.k)));
+  GQ.list=shuf(p).slice(0,10).map(o=>({...o,o:shuf(o.q[2])}));
+  GQ.i=0;GQ.sc=0;GQ.pick=-1;GQ.done=false;GQ.fl=false;
+}
+function gHist(){return `<p class="note" style="margin:0 0 10px">年号や由来には諸説あるものがあります。お店のやり方に合わせて、自分の言葉で話せるようにしましょう。</p>`+GH.map(h=>`<div class="box item"><span class="yr">${h[0]}</span><div><h3>${h[1]}</h3><p>${h[2]}</p>${h[3]?`<div class="tip">${h[3]}</div>`:""}</div></div>`).join("")}
+const gSec=(t,a)=>`<h2 style="margin-top:16px">${t}</h2>`+a.map(x=>`<div class="box"><h3 style="margin:0 0 4px;font-size:16px">${x[0]}</h3><p style="margin:0;font-size:14px">${x[1]}</p></div>`).join("");
+function gTypes(){return gSec("スタイル",GS)+gSec("法律上の定義",GL)+gSec("製法",GP)+gSec("ボタニカル",GB)}
+function gCock(){return `<p class="note" style="margin:0 0 10px">分量は目安です。お店ごとのレシピに合わせて覚えてください。</p>`+GCK.map((c,k)=>`<div class="box"><h3 style="margin:0">${c[0]}</h3><div class="sub">${c[1]}</div><p style="margin:6px 0;font-size:14px">${c[2]}</p><div class="sub">グラス：${c[3]}・飾り：${c[4]}</div><div class="tip">${c[5]}</div>${c[6]?`<button class="btn ghost" style="margin-top:8px" data-mk="${k}">つくる画面で試す</button>`:""}</div>`).join("")}
+function gQuiz(){
+  if(!GQ.started){qStart();GQ.started=true}
+  const cats=["すべて","歴史","種類・製法","カクテル"],nw=qWrong().length;
+  const top=`<div class="row">${cats.map(c=>`<button class="chip" aria-pressed="${GQ.cat===c&&!GQ.wrongOnly}" data-qc="${c}">${c}</button>`).join("")}<button class="chip" aria-pressed="${GQ.wrongOnly}" data-qw="1">間違えた問題（${nw}）</button></div>
+  <div class="row">${[["quiz","4択クイズ"],["card","暗記カード"]].map(m=>`<button class="chip" aria-pressed="${GQ.mode===m[0]}" data-qm="${m[0]}">${m[1]}</button>`).join("")}</div>`;
+  const n=GQ.list.length;
+  if(!n)return top+`<p class="empty">この条件の問題はありません。${GQ.wrongOnly?"間違えた問題がたまると、ここで復習できます。":""}</p>`;
+  const cur=GQ.list[GQ.i],q=cur.q;
+  if(GQ.mode==="card")return top+`<div class="sub" style="text-align:right;margin-bottom:6px">${GQ.i+1} / ${n}</div>
+  <button class="box" id="qcard" style="width:100%;min-height:210px;text-align:center;display:flex;flex-direction:column;justify-content:center">${GQ.fl?`<div class="serif" style="font-size:24px;color:var(--accent);margin-bottom:8px">${q[2][0]}</div><div style="font-size:14px">${q[3]}</div>`:`<div class="sub">${q[0]}</div><div class="serif" style="font-size:19px;margin:6px 0">${q[1]}</div><div class="sub">タップして答えを見る</div>`}</button>
+  <div class="row" style="justify-content:space-between"><button class="btn ghost" id="qp">前へ</button><button class="btn" id="qx">次へ</button></div>`;
+  if(GQ.done)return top+`<div class="box" style="text-align:center"><div class="sub">結果</div><div class="big" style="font-size:44px">${GQ.sc} / ${n}</div><button class="btn" style="margin-top:12px" id="qa">もう一度挑戦する</button></div>`;
+  const ans=q[2][0],ok=GQ.pick>=0&&cur.o[GQ.pick]===ans;
+  return top+`<div class="box"><div class="sub" style="display:flex;justify-content:space-between"><span>${q[0]}</span><span>${GQ.i+1} / ${n}</span></div>
+  <p class="serif" style="font-size:19px;margin:10px 0 14px">${q[1]}</p>
+  ${cur.o.map((t,k)=>`<button class="opt ${GQ.pick>=0?(t===ans?"ok":k===GQ.pick?"ng":""):""}" data-qo="${k}" ${GQ.pick>=0?"disabled":""}>${t}</button>`).join("")}
+  ${GQ.pick>=0?`<div class="tip"><b>${ok?"正解です。":"正解は「"+ans+"」です。"}</b><br>${q[3]}</div><button class="btn" style="margin-top:12px" id="qn">${GQ.i+1<n?"次の問題へ":"結果を見る"}</button>`:""}</div>`;
+}
+function qBind(){
+  document.querySelectorAll("[data-qc]").forEach(b=>b.onclick=()=>{GQ.cat=b.dataset.qc;GQ.wrongOnly=false;qStart();gin()});
+  document.querySelectorAll("[data-qw]").forEach(b=>b.onclick=()=>{GQ.wrongOnly=true;qStart();gin()});
+  document.querySelectorAll("[data-qm]").forEach(b=>b.onclick=()=>{GQ.mode=b.dataset.qm;GQ.i=0;GQ.fl=false;GQ.pick=-1;GQ.done=false;GQ.sc=0;gin()});
+  document.querySelectorAll("[data-qo]").forEach(b=>b.onclick=()=>{const c=GQ.list[GQ.i];GQ.pick=+b.dataset.qo;const ok=c.o[GQ.pick]===c.q[2][0];if(ok)GQ.sc++;let w=qWrong();w=ok?w.filter(x=>x!==c.k):(w.includes(c.k)?w:w.concat(c.k));qSaveWrong(w);gin()});
+  const g=id=>document.querySelector(id);
+  if(g("#qn"))g("#qn").onclick=()=>{GQ.pick=-1;if(GQ.i+1<GQ.list.length)GQ.i++;else GQ.done=true;gin()};
+  if(g("#qa"))g("#qa").onclick=()=>{qStart();gin()};
+  if(g("#qcard"))g("#qcard").onclick=()=>{GQ.fl=!GQ.fl;gin()};
+  if(g("#qp"))g("#qp").onclick=()=>{GQ.i=(GQ.i-1+GQ.list.length)%GQ.list.length;GQ.fl=false;gin()};
+  if(g("#qx"))g("#qx").onclick=()=>{GQ.i=(GQ.i+1)%GQ.list.length;GQ.fl=false;gin()};
+}
+function gin(){
+  const subs=[["hist","歴史"],["types","種類と製法"],["cock","カクテル"],["quiz","クイズ"]];
+  const head=`<div class="row"><button class="btn ghost" id="gback">← お酒図鑑にもどる</button></div><div class="row">${subs.map(s=>`<button class="chip" aria-pressed="${s[0]===gsub}" data-g="${s[0]}">${s[1]}</button>`).join("")}</div>`;
+  view.innerHTML=head+(gsub==="hist"?gHist():gsub==="types"?gTypes():gsub==="cock"?gCock():gQuiz());
+  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{gsub=b.dataset.g;gin()});
+  document.querySelectorAll("[data-mk]").forEach(b=>b.onclick=()=>{const c=GCK[+b.dataset.mk];M=c[6].map(r=>({i:idx(r[0]),ml:r[1]}));name=c[0];tab="make";msg="レシピを読み込みました。量を変えて試せます。";render()});
+  document.querySelector("#gback").onclick=()=>{tab="lib";render()};
+  if(gsub==="quiz")qBind();
+}
 function lib(){
   const ks=["すべて","ベース酒","リキュール","割り材"];
   view.innerHTML=gForm()+`<div class="row">${ks.map(k=>`<button class="chip" aria-pressed="${k===kind}" data-k="${k}">${k}</button>`).join("")}</div>`+
-  I.map((x,i)=>({x,i})).filter(o=>kind==="すべて"||o.x[1]===kind).map(({x,i})=>`<div class="box item">${pic(i,"thumb")}<div><h3>${x[0]}</h3><div class="sub">${x[1]}・${x[2]?"度数 "+x[2]+"%":"ノンアルコール"}</div><p>${x[7]}</p>${B.some(b=>b.cat===x[0])?`<div class="sub" style="margin-bottom:6px">マイボトル ${B.filter(b=>b.cat===x[0]).length}本</div>`:""}<div class="meters">${meter("甘",x[4])}${meter("酸",x[5])}${meter("苦",x[6])}</div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn" data-a="${i}">入れてみる</button><button class="btn ghost" data-bt="${i}">ボトル登録</button>${x[8]?`<button class="btn ghost" data-le="${i}">編集</button><button class="btn ghost" data-ld="${i}">${delLid===x[8]?"もう一度押して削除":"削除"}</button>`:""}</div></div>`).join("");
+  I.map((x,i)=>({x,i})).filter(o=>kind==="すべて"||o.x[1]===kind).map(({x,i})=>`<div class="box item">${pic(i,"thumb")}<div><h3>${x[0]}</h3><div class="sub">${x[1]}・${x[2]?"度数 "+x[2]+"%":"ノンアルコール"}</div><p>${x[7]}</p>${B.some(b=>b.cat===x[0])?`<div class="sub" style="margin-bottom:6px">マイボトル ${B.filter(b=>b.cat===x[0]).length}本</div>`:""}<div class="meters">${meter("甘",x[4])}${meter("酸",x[5])}${meter("苦",x[6])}</div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn" data-a="${i}">入れてみる</button><button class="btn ghost" data-bt="${i}">ボトル登録</button>${x[0]==="ジン"?`<button class="btn" data-gin="1">ジンを学ぶ</button>`:""}${x[8]?`<button class="btn ghost" data-le="${i}">編集</button><button class="btn ghost" data-ld="${i}">${delLid===x[8]?"もう一度押して削除":"削除"}</button>`:""}</div></div>`).join("");
   document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{kind=b.dataset.k;msg="";lib()});
   document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{add(+b.dataset.a);tab="make";msg="材料に追加しました。";render()});
   document.querySelectorAll("[data-bt]").forEach(b=>b.onclick=()=>{F={...blank(),cat:I[+b.dataset.bt][0]};tab="bot";msg="";render()});
+  document.querySelectorAll("[data-gin]").forEach(b=>b.onclick=()=>{tab="gin";gsub="hist";msg="";render();window.scrollTo(0,0)});
   gBind();
 }
 function reco(){
