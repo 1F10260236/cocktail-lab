@@ -266,6 +266,91 @@ function gin(){
   document.querySelector("#gback").onclick=()=>{tab="lib";render()};
   if(gsub==="quiz")qBind();
 }
+// ===== グラスと作り方ガイド =====
+const GLS={
+  cocktail:{n:"カクテルグラス",cap:120,t:"脚付き。氷を入れず、冷たいまま飲むとき（アップ）に使う"},
+  rocks:{n:"ロックグラス",cap:250,t:"氷を入れて飲む、背の低いグラス"},
+  highball:{n:"ハイボールグラス（タンブラー）",cap:330,t:"背が高く、炭酸を使うロングカクテル向き"}
+};
+const MTD={
+  build:{n:"ビルド",t:"グラスの中で直接作る"},
+  stir:{n:"ステア",t:"ミキシンググラスで静かに混ぜて冷やす"},
+  shake:{n:"シェイク",t:"シェイカーで振って、冷やしながら混ぜる"},
+  top:{n:"シェイク＋炭酸で満たす",t:"振ったあと、グラスで炭酸を足す"}
+};
+const STEPS={
+  build:["グラスに氷を入れる","お酒を入れ、あとから割り材を注ぐ","炭酸は氷に当てず、そっと注ぐ","バースプーンで下から軽く1回混ぜる"],
+  stir:["ミキシンググラスに氷と材料を入れる","バースプーンで静かに混ぜる（20〜30秒が目安）","ストレーナーを当てて、グラスに注ぐ"],
+  shake:["シェイカーに材料と氷を入れる","ふたをして、強く10〜15秒ほど振る（目安）","ストレーナーで氷を除いて、グラスに注ぐ"],
+  top:["シェイカーに炭酸以外の材料と氷を入れ、強く振る","氷を入れたグラスに注ぐ","炭酸で満たし、軽く混ぜる"]
+};
+const FIZZ=["ソーダ","トニックウォーター","ジンジャーエール"];
+const CLOUD=["ライムジュース","レモンジュース","オレンジジュース","シュガーシロップ","牛乳"];
+// 材料から、作り方とグラスを決める
+function advise(m){
+  const c=calc(m);
+  const fz=m.filter(r=>FIZZ.includes(I[r.i][0])).reduce((s,r)=>s+r.ml,0);
+  const cl=m.some(r=>CLOUD.includes(I[r.i][0])||(I[r.i][8]&&I[r.i][1]==="割り材"));
+  let me,gl,ice,why;
+  if(fz/c.t>=0.5){me="build";gl=c.t>=120?"highball":"rocks";ice=true;why="炭酸が多いので、振ると抜けてしまいます。グラスの中で直接作ります。"}
+  else if(fz>0){me="top";gl=c.t>=120?"highball":"rocks";ice=true;why="ジュースやシロップを含むので、先に振って混ぜ、最後に炭酸で満たします。"}
+  else if(cl&&c.t<120){me="shake";gl="cocktail";ice=false;why="ジュースやシロップなど混ざりにくいものを含むので、振って混ぜて冷やします。"}
+  else if(cl){me="build";gl="highball";ice=true;why="量が多く、混ざりやすいので、グラスの中で直接作れます。"}
+  else if(c.abv>=25&&c.t<=100){me="stir";gl="cocktail";ice=false;why="お酒だけで度数が高めなので、濁らせず静かに混ぜて冷やします。"}
+  else{me="stir";gl="rocks";ice=true;why="お酒だけなので、静かに混ぜて、氷を入れたグラスに注ぎます。"}
+  return{me,gl,ice,why,c};
+}
+function advLabel(rows){if(!rows.length)return"—";const a=advise(rows);return MTD[a.me].n+"・"+GLS[a.gl].n}
+// 材料の色を、量に応じて混ぜる
+function mixColor(m){let r=0,g=0,b=0,t=0;m.forEach(x=>{const v=[1,3,5].map(k=>parseInt(I[x.i][3].slice(k,k+2),16));r+=v[0]*x.ml;g+=v[1]*x.ml;b+=v[2]*x.ml;t+=x.ml});return"rgb("+[r,g,b].map(v=>Math.round(v/t)).join(",")+")"}
+// グラスの図（f = 入っている量の割合）
+function glassSvg(t,f,col,ice){
+  f=Math.max(.25,Math.min(.92,f));
+  let d,liq,ic="",stem="";
+  if(t==="cocktail"){
+    const y=54-f*40,hw=32*f;
+    d="M8 14H72L40 54Z";
+    liq=`<path d="M${40-hw} ${y}H${40+hw}L40 54Z" fill="${col}"/>`;
+    stem=`<path class="sg" d="M40 54V88M24 90H56"/>`;
+  }else{
+    const hi=t==="rocks",x1=hi?20:26,x2=hi?60:54,y1=hi?36:10,y2=hi?90:92,k=hi?3:2,h=y2-y1,y=y2-f*h;
+    d=`M${x1} ${y1}H${x2}L${x2-k} ${y2}H${x1+k}Z`;
+    liq=`<path d="M${x1+k*(y-y1)/h} ${y}H${x2-k*(y-y1)/h}L${x2-k} ${y2}H${x1+k}Z" fill="${col}"/>`;
+    if(ice){const s=hi?14:11,cx=hi?[24,38,31]:[28,40,34],cy=[y-4,y-2,y+s-1].map(v=>Math.min(v,y2-s-2));
+      ic=cx.map((x,i)=>`<rect class="ice" x="${x}" y="${cy[i]}" width="${s}" height="${s}" rx="3"/>`).join("")}
+  }
+  return`<svg viewBox="0 0 80 100" width="96" height="120" role="img" aria-label="${GLS[t].n}"><path class="sgf" d="${d}"/>${liq}${ic}<path class="sg" d="${d}"/>${stem}</svg>`;
+}
+// 作り方の図
+function methodSvg(me){
+  const S={
+    build:`<path class="sg" d="M42 26H66L64 72H44Z"/><rect class="ice" x="46" y="44" width="10" height="10" rx="2"/><rect class="ice" x="55" y="52" width="9" height="9" rx="2"/><g transform="rotate(-40 20 22)"><rect class="sg" x="12" y="14" width="12" height="24" rx="2"/><path class="sg" d="M16 14V6H20V14"/></g><path class="sg" d="M30 26Q38 18 48 30"/><path class="sg" d="M45 25L48 30L42 31"/>`,
+    stir:`<path class="sg" d="M24 22H56L54 72H26Z"/><rect class="ice" x="30" y="46" width="10" height="10" rx="2"/><rect class="ice" x="42" y="52" width="10" height="10" rx="2"/><path class="sg" d="M52 8L38 58"/><circle class="sg" cx="38" cy="59" r="3"/><path class="sg" d="M28 36Q40 28 52 36"/><path class="sg" d="M49 31L52 36L46 37"/>`,
+    shake:`<g transform="rotate(25 40 44)"><path class="sg" d="M30 28H50L47 68H33Z"/><path class="sg" d="M32 18H48V28H32Z"/><path class="sg" d="M36 11H44V18H36Z"/></g><path class="sg" d="M14 30Q8 42 14 54M66 30Q72 42 66 54M6 36Q2 44 6 52"/>`
+  };
+  return`<svg viewBox="0 0 80 80" width="96" height="96" role="img" aria-label="${MTD[me].n}">${S[me==="top"?"shake":me]}</svg>`;
+}
+// 「つくる」画面に出す、おすすめの表示
+function adv(m){
+  const a=advise(m),g=GLS[a.gl],st=STEPS[a.me].slice();
+  if(a.me==="stir"&&a.gl==="rocks")st[2]="氷を入れたグラスに注ぐ";
+  const fig=(svg,cap)=>`<figure style="margin:0;text-align:center">${svg}<figcaption class="sub">${cap}</figcaption></figure>`;
+  return`<div class="tip" style="margin-top:12px"><b>おすすめ：${MTD[a.me].n}・${g.n}</b><div class="sub" style="margin:2px 0 8px">${a.why}</div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">${fig(glassSvg(a.gl,a.c.t/g.cap,mixColor(m),a.ice),g.n)}${fig(methodSvg(a.me),MTD[a.me].n)}</div>
+  <ol class="steps">${st.map(s=>`<li>${s}</li>`).join("")}</ol></div>`;
+}
+// 「つくる」画面の下の、グラスと作り方の早見
+function guide(){
+  const col="#e0b45a";
+  const ms=[["build","炭酸入りや、混ざりやすいものに。例：ジントニック、ハイボール","炭酸は最後に、氷に当てずそっと注ぐ。混ぜすぎない。"],
+    ["stir","お酒だけで、濁らせたくないものに。例：マティーニ、ネグローニ","静かに回して、香りと透明感を保つ。"],
+    ["shake","ジュースやシロップなど、混ざりにくいものに。例：ダイキリ、ギムレット","炭酸入りは振らない（抜けて吹きこぼれる）。"]];
+  const gs=["cocktail","rocks","highball"];
+  const card=(svg,t,p,q)=>`<div class="box" style="display:flex;gap:14px;align-items:center">${svg}<div><h3 style="margin:0 0 4px;font-size:16px">${t}</h3><p style="margin:0;font-size:14px">${p}</p>${q?`<div class="sub" style="margin-top:4px">${q}</div>`:""}</div></div>`;
+  return`<h2 style="margin-top:20px">グラスと作り方ガイド</h2><p class="note" style="margin:0 0 10px">容量や手順は一般的な目安です。お店のやり方に合わせてください。</p>
+  ${ms.map(x=>card(methodSvg(x[0]),MTD[x[0]].n+"："+MTD[x[0]].t,x[1],x[2])).join("")}
+  ${gs.map(t=>card(glassSvg(t,.6,col,t!=="cocktail"),GLS[t].n,GLS[t].t,"容量の目安：約"+GLS[t].cap+"ml")).join("")}`;
+}
 function lib(){
   const ks=["すべて","ベース酒","リキュール","割り材"];
   view.innerHTML=gForm()+`<div class="row">${ks.map(k=>`<button class="chip" aria-pressed="${k===kind}" data-k="${k}">${k}</button>`).join("")}</div>`+
@@ -292,10 +377,10 @@ function make(){
   <div class="stats"><div><div class="big">${c.abv.toFixed(1)}%</div><div class="sub">度数の目安（氷で約20%薄まる想定）</div></div>
   <div><div class="big">${c.g.toFixed(0)}g</div><div class="sub">純アルコール量・合計 ${c.t}ml</div></div></div>
   <div class="meters" style="margin-top:12px;gap:16px;font-size:14px">${AX.map((a,k)=>meter(a,c.tp[k])).join("")}</div>
-  <p class="note">厚生労働省が示す節度ある飲酒量は、1日あたり純アルコール約20gです。</p>`:`<p class="empty">まだ材料がありません。下から追加するか、「好みから探す」を使ってみましょう。</p>`}
+  ${adv(M)}<p class="note">厚生労働省が示す節度ある飲酒量は、1日あたり純アルコール約20gです。</p>`:`<p class="empty">まだ材料がありません。下から追加するか、「好みから探す」を使ってみましょう。</p>`}
   <div class="row" style="margin-top:14px"><select id="sel" aria-label="材料">${["ベース酒","リキュール","割り材"].map(k=>`<optgroup label="${k}">${I.map((x,i)=>x[1]===k?`<option value="${i}">${x[0]}</option>`:"").join("")}</optgroup>`).join("")}</select><button class="btn ghost" id="addb">材料を追加</button></div>
   ${M.length?`<div class="row"><input type="text" id="nm" placeholder="カクテルの名前" value="${name}" maxlength="20" aria-label="名前"><button class="btn" id="sv">レシピに保存</button><button class="btn ghost" id="clr">空にする</button></div>`:""}
-  <p class="msg" role="status">${msg}</p></div>`;
+  <p class="msg" role="status">${msg}</p></div>${guide()}`;
   reco();
   document.querySelectorAll("[data-s]").forEach(s=>s.oninput=()=>{T[+s.dataset.s]=+s.value;$("#sv"+s.dataset.s).textContent=s.value;reco()});
   document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const r=M[+b.dataset.m];r.ml=Math.max(5,r.ml-5);msg="";make()});
@@ -308,7 +393,7 @@ function make(){
 }
 function rec(){
   const mine=load();
-  const card=(n,d,rows,extra,k)=>{const c=calc(rows);return`<div class="box item"><div><h3>${n}</h3><div class="sub">${d||""}${d?"・":""}度数 ${c.abv.toFixed(1)}%・${rows.map(r=>I[r.i][0]+" "+r.ml+"ml").join("、")}</div><div class="meters" style="margin-top:6px">${AX.map((a,j)=>meter(a,c.tp[j])).join("")}</div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn" data-l="${extra}${k}">この味を試す</button>${extra==="u"?`<button class="btn ghost" data-x="${k}">削除</button>`:""}</div></div>`};
+  const card=(n,d,rows,extra,k)=>{const c=calc(rows);return`<div class="box item"><div><h3>${n}</h3><div class="sub">${d||""}${d?"・":""}度数 ${c.abv.toFixed(1)}%・${rows.map(r=>I[r.i][0]+" "+r.ml+"ml").join("、")}</div><div class="sub">作り方：${advLabel(rows)}</div><div class="meters" style="margin-top:6px">${AX.map((a,j)=>meter(a,c.tp[j])).join("")}</div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn" data-l="${extra}${k}">この味を試す</button>${extra==="u"?`<button class="btn ghost" data-x="${k}">削除</button>`:""}</div></div>`};
   view.innerHTML=`<h2>マイレシピ</h2>${mine.length?mine.map((m,k)=>card(m.name,"",m.rows.map(r=>({i:idx(r[0]),ml:r[1]})).filter(r=>r.i>=0),"u",k)).join(""):`<p class="empty">保存したカクテルはまだありません。「つくる」で作って保存しましょう。</p>`}
   <h2 style="margin-top:20px">定番レシピ</h2>${PRE.map((p,k)=>card(p.name,p.desc,p.rows,"p",k)).join("")}`;
   document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{const t=b.dataset.l[0],k=+b.dataset.l.slice(1);
