@@ -582,3 +582,35 @@ footer {
     flex: 1 1 100%;
   }
 }
+
+
+/* ---------- グラスと作り方の図 ---------- */
+/* グラスや道具の線 */
+.sg {
+  fill: none;
+  stroke: var(--sub);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+/* グラスの内側の色 */
+.sgf {
+  fill: var(--glass);
+  stroke: none;
+}
+
+/* 氷 */
+.ice {
+  fill: #fff;
+  fill-opacity: 0.55;
+  stroke: var(--sub);
+  stroke-width: 1.2;
+}
+
+/* 作り方の手順（番号つきリスト） */
+.steps {
+  margin: 8px 0 0;
+  padding-left: 1.3em;
+  font-size: 14px;
+}
