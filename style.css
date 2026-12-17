@@ -611,7 +611,250 @@ footer {
 /* 作り方の手順（番号つきリスト） */
 .steps {
   margin: 8px 0 0;
-   
   padding-left: 1.3em;
   font-size: 14px;
+}
+
+
+/* ---------- レシピ再現ゲーム ---------- */
+/* 分量を入力する欄 */
+.mlin {
+  width: 4.4em;
+  text-align: center;
+}
+
+/* 押せないボタン */
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* 採点の表 */
+.gt {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.gt th,
+.gt td {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+.gt th:first-child,
+.gt td:first-child {
+  text-align: left;
+}
+
+.gt th {
+  font-weight: 700;
+  color: var(--sub);
+  font-size: 12px;
+}
+
+
+/* =====================================================
+   バーっぽい見た目（ダークな配色・金色のアクセント）
+   ・色の設定を上書きして、いつでも暗いバーの雰囲気にする
+   ・タブは画面の下に固定して、どこからでも切り替えられる
+   ===================================================== */
+
+/* ---------- 色（暗いバーの配色） ---------- */
+:root,
+:root:not([data-theme="light"]) {
+  --bg: #0f0d12;                /* 背景（ほぼ黒） */
+  --surface: #1a161d;           /* カード */
+  --ink: #f0e8d8;              /* 文字（温かい白） */
+  --sub: #a39a8c;              /* 薄めの文字 */
+  --line: #322b36;             /* 枠線 */
+  --accent: #c9a45c;           /* 金色（ボタン・強調） */
+  --on-accent: #17110a;        /* 金色の上の文字 */
+  --teal: #4fb39a;             /* 味メーター・ジン学習 */
+  --glass: #262029;            /* グラスや写真の下地 */
+  color-scheme: dark;
+}
+
+body {
+  background:
+    radial-gradient(900px 480px at 50% -140px, #2c2335 0%, transparent 70%),
+    #0f0d12;
+  background-attachment: fixed;
+}
+
+/* 下に固定タブがあるので、内容が隠れない余白をとる */
+main {
+  padding: 18px 16px 110px;
+}
+
+/* ---------- 上のタイトル ---------- */
+.hero {
+  padding: 8px 0 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(201, 164, 92, 0.25);
+}
+
+.brand {
+  font-size: 11px;
+  letter-spacing: 0.34em;
+  color: var(--accent);
+}
+
+.hero h1 {
+  margin: 4px 0 2px;
+  font-size: 30px;
+  letter-spacing: 0.1em;
+}
+
+h2 {
+  letter-spacing: 0.06em;
+}
+
+/* ---------- 画面の下に固定するタブ ---------- */
+.tabs {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 8px max(8px, calc((100% - 680px) / 2)) calc(8px + env(safe-area-inset-bottom, 0px));
+  background: rgba(15, 13, 18, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 0;
+  border-top: 1px solid rgba(201, 164, 92, 0.28);
+  overflow: visible;
+}
+
+.tab {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin: 0;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--sub);
+}
+
+.tab svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 選ばれているタブ：金色＋うっすら背景 */
+.tab[aria-selected="true"] {
+  color: var(--accent);
+  background: rgba(201, 164, 92, 0.1);
+}
+
+.tab[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 28%;
+  right: 28%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+/* ---------- カード・ボタン・入力欄 ---------- */
+.box {
+  background: linear-gradient(180deg, #1e1a21, #17131a);
+  border: 1px solid rgba(201, 164, 92, 0.16);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.btn {
+  background: linear-gradient(180deg, #d8b46c, #b8923f);
+  color: var(--on-accent);
+  box-shadow: 0 2px 8px rgba(201, 164, 92, 0.2);
+}
+
+.btn.ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid rgba(201, 164, 92, 0.4);
+  box-shadow: none;
+}
+
+.chip {
+  border-color: rgba(201, 164, 92, 0.35);
+}
+
+.chip[aria-pressed="true"] {
+  background: linear-gradient(180deg, #d8b46c, #b8923f);
+  color: var(--on-accent);
+  border-color: transparent;
+}
+
+select,
+input[type=text],
+input[type=number],
+textarea {
+  background: #120f15;
+}
+
+select:focus,
+input:focus,
+textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.thumb,
+.thumb-s {
+  border-color: rgba(201, 164, 92, 0.3);
+}
+
+/* 味メーター：金色のグラデーション */
+.m b {
+  background: linear-gradient(90deg, #8e6a2a, #e0bb70);
+}
+
+.tip {
+  border-left-color: var(--accent);
+}
+
+/* 「ジンを学ぶ」ボタンは、暗い背景でも読める文字色に */
+.learn {
+  color: #06201f;
+}
+
+/* ---------- ふわっと表示 ---------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+#view > * {
+  animation: rise 0.35s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #view > * {
+    animation: none;
+  }
 }
