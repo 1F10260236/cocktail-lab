@@ -54,11 +54,19 @@ function calc(m){let t=0,al=0,s=0,so=0,b=0;m.forEach(r=>{const x=I[r.i];t+=r.ml;
 const meter=(l,v)=>`<span class="m">${l}<i><b style="width:${v/5*100}%"></b></i></span>`;
 const load=()=>{try{return JSON.parse(localStorage.getItem("my-cocktails"))||[]}catch(e){return[]}};
 const save=a=>{try{localStorage.setItem("my-cocktails",JSON.stringify(a));return true}catch(e){return false}};
+// 下のタブのアイコン
+const ICO={
+  lib:`<svg viewBox="0 0 24 24"><path d="M9 2h6v4l2 3v11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9l2-3z"/><path d="M7 13h10"/></svg>`,
+  bot:`<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>`,
+  make:`<svg viewBox="0 0 24 24"><path d="M4 5h16l-8 9z"/><path d="M12 14v6M8 21h8"/></svg>`,
+  rec:`<svg viewBox="0 0 24 24"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>`,
+  quiz:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8"/><path d="M12 17h.01"/></svg>`
+};
 function tabs(){
-  $("#tabs").innerHTML=[["lib","お酒図鑑"],["bot","マイボトル"],["make","つくる"],["rec","レシピ"]].map(t=>`<button class="tab" role="tab" aria-selected="${tab===t[0]||(t[0]==="lib"&&tab==="gin")}" data-t="${t[0]}">${t[1]}</button>`).join("");
-  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.t;msg="";render()});
+  $("#tabs").innerHTML=[["lib","お酒図鑑"],["bot","マイボトル"],["make","つくる"],["rec","レシピ"],["quiz","クイズ"]].map(t=>`<button class="tab" role="tab" aria-selected="${tab===t[0]||(t[0]==="lib"&&tab==="gin")}" data-t="${t[0]}">${ICO[t[0]]}<span>${t[1]}</span></button>`).join("");
+  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.t;msg="";render();window.scrollTo(0,0)});
 }
-function render(){tabs();tab==="lib"?lib():tab==="bot"?bot():tab==="gin"?gin():tab==="make"?make():rec()}
+function render(){if(tab!=="make")GM.on=false;tabs();tab==="lib"?lib():tab==="bot"?bot():tab==="gin"?gin():tab==="quiz"?quizPage():tab==="make"?make():rec()}
 function add(i){const ex=M.find(r=>r.i===i);if(ex)ex.ml+=15;else M.push({i,ml:I[i][1]==="割り材"?60:30})}
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function blank(){return{id:null,cat:"ジン",name:"",abv:"",desc:"",photo:""}}
@@ -223,10 +231,10 @@ function qStart(){
   GQ.list=shuf(p).slice(0,10).map(o=>({...o,o:shuf(o.q[2])}));
   GQ.i=0;GQ.sc=0;GQ.pick=-1;GQ.done=false;GQ.fl=false;
 }
-function gHist(){return `<p class="note" style="margin:0 0 10px">年号や由来には諸説あるものがあります。お店のやり方に合わせて、自分の言葉で話せるようにしましょう。</p>`+GH.map(h=>`<div class="box"><div class="yr">${h[0]}</div><h3 style="margin:0 0 4px;font-size:17px">${h[1]}</h3><p style="margin:0;font-size:14px">${h[2]}</p>${h[3]?`<div class="tip">${h[3]}</div>`:""}</div>`).join("")}
+function gHist(){return `<p class="note" style="margin:0 0 10px">年号や由来には諸説あるものがあります。お店のやり方に合わせて、自分の言葉で話せるようにしましょう。</p>`+SUBJ[gsubj].H.map(h=>`<div class="box"><div class="yr">${h[0]}</div><h3 style="margin:0 0 4px;font-size:17px">${h[1]}</h3><p style="margin:0;font-size:14px">${h[2]}</p>${h[3]?`<div class="tip">${h[3]}</div>`:""}</div>`).join("")}
 const gSec=(t,a)=>`<h2 style="margin-top:16px">${t}</h2>`+a.map(x=>`<div class="box"><h3 style="margin:0 0 4px;font-size:16px">${x[0]}</h3><p style="margin:0;font-size:14px">${x[1]}</p></div>`).join("");
-function gTypes(){return gSec("スタイル",GS)+gSec("法律上の定義",GL)+gSec("製法",GP)+gSec("ボタニカル",GB)}
-function gCock(){return `<p class="note" style="margin:0 0 10px">分量は目安です。お店ごとのレシピに合わせて覚えてください。</p>`+GCK.map((c,k)=>`<div class="box"><h3 style="margin:0">${c[0]}</h3><div class="sub">${c[1]}</div><p style="margin:6px 0;font-size:14px">${c[2]}</p><div class="sub">グラス：${c[3]}・飾り：${c[4]}</div><div class="tip">${c[5]}</div>${c[6]?`<button class="btn ghost" style="margin-top:8px" data-mk="${k}">つくる画面で試す</button>`:""}</div>`).join("")}
+function gTypes(){return SUBJ[gsubj].T.map(s=>gSec(s[0],s[1])).join("")}
+function gCock(){return `<p class="note" style="margin:0 0 10px">分量は目安です。お店ごとのレシピに合わせて覚えてください。</p>`+SUBJ[gsubj].C.map((c,k)=>`<div class="box"><h3 style="margin:0">${c[0]}</h3><div class="sub">${c[1]}</div><p style="margin:6px 0;font-size:14px">${c[2]}</p><div class="sub">グラス：${c[3]}・飾り：${c[4]}</div><div class="tip">${c[5]}</div>${c[6]?`<button class="btn ghost" style="margin-top:8px" data-mk="${k}">つくる画面で試す</button>`:""}</div>`).join("")}
 function gQuiz(){
   if(!GQ.started){qStart();GQ.started=true}
   const cats=["すべて","歴史","種類・製法","カクテル"],nw=qWrong().length;
@@ -246,25 +254,30 @@ function gQuiz(){
   ${GQ.pick>=0?`<div class="tip"><b>${ok?"正解です。":"正解は「"+ans+"」です。"}</b><br>${q[3]}</div><button class="btn" style="margin-top:12px" id="qn">${GQ.i+1<n?"次の問題へ":"結果を見る"}</button>`:""}</div>`;
 }
 function qBind(){
-  document.querySelectorAll("[data-qc]").forEach(b=>b.onclick=()=>{GQ.cat=b.dataset.qc;GQ.wrongOnly=false;qStart();gin()});
-  document.querySelectorAll("[data-qw]").forEach(b=>b.onclick=()=>{GQ.wrongOnly=true;qStart();gin()});
-  document.querySelectorAll("[data-qm]").forEach(b=>b.onclick=()=>{GQ.mode=b.dataset.qm;GQ.i=0;GQ.fl=false;GQ.pick=-1;GQ.done=false;GQ.sc=0;gin()});
-  document.querySelectorAll("[data-qo]").forEach(b=>b.onclick=()=>{const c=GQ.list[GQ.i];GQ.pick=+b.dataset.qo;const ok=c.o[GQ.pick]===c.q[2][0];if(ok)GQ.sc++;let w=qWrong();w=ok?w.filter(x=>x!==c.k):(w.includes(c.k)?w:w.concat(c.k));qSaveWrong(w);gin()});
+  document.querySelectorAll("[data-qc]").forEach(b=>b.onclick=()=>{GQ.cat=b.dataset.qc;GQ.wrongOnly=false;qStart();qRender()});
+  document.querySelectorAll("[data-qw]").forEach(b=>b.onclick=()=>{GQ.wrongOnly=true;qStart();qRender()});
+  document.querySelectorAll("[data-qm]").forEach(b=>b.onclick=()=>{GQ.mode=b.dataset.qm;GQ.i=0;GQ.fl=false;GQ.pick=-1;GQ.done=false;GQ.sc=0;qRender()});
+  document.querySelectorAll("[data-qo]").forEach(b=>b.onclick=()=>{const c=GQ.list[GQ.i];GQ.pick=+b.dataset.qo;const ok=c.o[GQ.pick]===c.q[2][0];if(ok)GQ.sc++;let w=qWrong();w=ok?w.filter(x=>x!==c.k):(w.includes(c.k)?w:w.concat(c.k));qSaveWrong(w);qRender()});
   const g=id=>document.querySelector(id);
-  if(g("#qn"))g("#qn").onclick=()=>{GQ.pick=-1;if(GQ.i+1<GQ.list.length)GQ.i++;else GQ.done=true;gin()};
-  if(g("#qa"))g("#qa").onclick=()=>{qStart();gin()};
-  if(g("#qcard"))g("#qcard").onclick=()=>{GQ.fl=!GQ.fl;gin()};
-  if(g("#qp"))g("#qp").onclick=()=>{GQ.i=(GQ.i-1+GQ.list.length)%GQ.list.length;GQ.fl=false;gin()};
-  if(g("#qx"))g("#qx").onclick=()=>{GQ.i=(GQ.i+1)%GQ.list.length;GQ.fl=false;gin()};
+  if(g("#qn"))g("#qn").onclick=()=>{GQ.pick=-1;if(GQ.i+1<GQ.list.length)GQ.i++;else GQ.done=true;qRender()};
+  if(g("#qa"))g("#qa").onclick=()=>{qStart();qRender()};
+  if(g("#qcard"))g("#qcard").onclick=()=>{GQ.fl=!GQ.fl;qRender()};
+  if(g("#qp"))g("#qp").onclick=()=>{GQ.i=(GQ.i-1+GQ.list.length)%GQ.list.length;GQ.fl=false;qRender()};
+  if(g("#qx"))g("#qx").onclick=()=>{GQ.i=(GQ.i+1)%GQ.list.length;GQ.fl=false;qRender()};
+}
+function qRender(){if(tab==="quiz")quizPage();else gin()}
+// 下のタブの「クイズ」ページ
+function quizPage(){
+  view.innerHTML=`<h2>クイズ</h2><p class="sub" style="margin:0 0 10px">ジンの歴史・種類と製法・カクテルを、4択クイズと暗記カードで練習できます。</p>`+gQuiz();
+  qBind();
 }
 function gin(){
-  const subs=[["hist","歴史"],["types","種類と製法"],["cock","カクテル"],["quiz","クイズ"]];
-  const head=`<div class="row"><button class="btn ghost" id="gback">← お酒図鑑にもどる</button></div><div class="row">${subs.map(s=>`<button class="chip" aria-pressed="${s[0]===gsub}" data-g="${s[0]}">${s[1]}</button>`).join("")}</div>`;
-  view.innerHTML=head+(gsub==="hist"?gHist():gsub==="types"?gTypes():gsub==="cock"?gCock():gQuiz());
+  const subs=[["hist","歴史"],["types","種類と製法"],["cock","カクテル"]];
+  const head=`<div class="row"><button class="btn ghost" id="gback">← お酒図鑑にもどる</button></div><h2 style="margin:0 0 10px">${SUBJ[gsubj].n}を学ぶ</h2><div class="row">${subs.map(s=>`<button class="chip" aria-pressed="${s[0]===gsub}" data-g="${s[0]}">${s[1]}</button>`).join("")}</div>`;
+  view.innerHTML=head+(gsub==="hist"?gHist():gsub==="types"?gTypes():gCock());
   document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{gsub=b.dataset.g;gin()});
-  document.querySelectorAll("[data-mk]").forEach(b=>b.onclick=()=>{const c=GCK[+b.dataset.mk];M=c[6].map(r=>({i:idx(r[0]),ml:r[1]}));name=c[0];tab="make";msg="レシピを読み込みました。量を変えて試せます。";render()});
+  document.querySelectorAll("[data-mk]").forEach(b=>b.onclick=()=>{const c=SUBJ[gsubj].C[+b.dataset.mk];M=c[6].map(r=>({i:idx(r[0]),ml:r[1]}));name=c[0];tab="make";msg="レシピを読み込みました。量を変えて試せます。";render()});
   document.querySelector("#gback").onclick=()=>{tab="lib";render()};
-  if(gsub==="quiz")qBind();
 }
 // ===== グラスと作り方ガイド =====
 const GLS={
@@ -351,14 +364,165 @@ function guide(){
   ${ms.map(x=>card(methodSvg(x[0]),MTD[x[0]].n+"："+MTD[x[0]].t,x[1],x[2])).join("")}
   ${gs.map(t=>card(glassSvg(t,.6,col,t!=="cocktail"),GLS[t].n,GLS[t].t,"容量の目安：約"+GLS[t].cap+"ml")).join("")}`;
 }
+// ===== レシピ再現ゲーム =====
+const GPOOL=PRE.concat(["ホワイトレディ","ジン・フィズ","トム・コリンズ"].map(n=>{const c=GCK.find(x=>x[0]===n);return{name:c[0],desc:c[5],rows:c[6].map(r=>({i:idx(r[0]),ml:r[1]}))}}));
+let GM={on:false,stage:"pick",lv:"easy",t:null,rows:[],me:null,gl:null,res:null};
+function gBest(){try{return JSON.parse(localStorage.getItem("game-best"))||{}}catch(e){return{}}}
+function gSetBest(n,v){try{const b=gBest();if(!(b[n]>=v)){b[n]=v;localStorage.setItem("game-best",JSON.stringify(b))}}catch(e){}}
+// 採点：材料と分量（80点）＋作り方（10点）＋グラス（10点）
+function gmScore(t,rows,me,gl){
+  const tt=t.rows.reduce((s,r)=>s+r.ml,0);
+  let w=0,got=0;const det=[];
+  t.rows.forEach(r=>{
+    const n=I[r.i][0],T=r.ml,p=(rows.find(x=>x.i===r.i)||{ml:0}).ml,fz=FIZZ.includes(n);
+    const full=Math.max(fz?T*0.2:T*0.1,5),zero=Math.max(fz?T:T*0.6,20),d=Math.abs(p-T);
+    const sc=d<=full?1:Math.max(0,1-(d-full)/(zero-full)),wt=fz?20:Math.max(T,20);
+    w+=wt;got+=wt*sc;det.push({n,T,p,sc});
+  });
+  const extra=rows.filter(x=>x.ml>0&&!t.rows.some(r=>r.i===x.i));
+  const pen=extra.reduce((s,x)=>s+Math.min(15,x.ml/tt*40),0);
+  const base=Math.max(0,got/w*80-pen),ta=advise(t.rows),meOK=me===ta.me,glOK=gl===ta.gl;
+  return{total:Math.round(base+(meOK?10:0)+(glOK?10:0)),det,extra,ta,meOK,glOK};
+}
+function modeBar(){return`<div class="row"><button class="chip" aria-pressed="${!GM.on}" data-md="free">自由に作る</button><button class="chip" aria-pressed="${GM.on}" data-md="game">レシピ再現ゲーム</button></div>`}
+function bindMode(){document.querySelectorAll("[data-md]").forEach(b=>b.onclick=()=>{GM.on=b.dataset.md==="game";if(GM.on&&GM.stage==="result")GM.stage="pick";msg="";make()})}
+function make(){GM.on?gmView():makeFree()}
+function gmStart(k){GM.t=k;GM.stage="play";GM.rows=[];GM.me=null;GM.gl=null;GM.res=null;gmView();window.scrollTo(0,0)}
+function gmView(){
+  const best=gBest();
+  if(GM.stage==="pick"){
+    view.innerHTML=modeBar()+`<div class="box"><h2>レシピ再現ゲーム</h2><p class="sub" style="margin:0 0 10px">お題のカクテルを、材料と分量を思い出して作ります。お手本にどれだけ近いかを、100点満点で判定します。</p>
+    <div class="row">${[["easy","かんたん（材料名がヒント）"],["normal","ふつう（ヒントなし）"]].map(l=>`<button class="chip" aria-pressed="${GM.lv===l[0]}" data-lv="${l[0]}">${l[1]}</button>`).join("")}</div>
+    <button class="btn" id="grand" style="margin-bottom:14px">ランダムで出題</button>
+    <div class="sub" style="margin-bottom:6px">お題を選ぶ（ベスト点）</div>
+    <div class="row">${GPOOL.map((p,k)=>`<button class="chip" data-gt="${k}">${p.name}${best[p.name]!=null?"　"+best[p.name]+"点":""}</button>`).join("")}</div></div>`;
+  }else if(GM.stage==="play"){
+    const t=GPOOL[GM.t],rows=GM.rows,c=calc(rows),g=GM.gl?GLS[GM.gl]:null;
+    const fig=rows.length&&g?`<figure style="margin:0 0 8px;text-align:center">${glassSvg(GM.gl,c.t/g.cap,mixColor(rows),GM.gl!=="cocktail")}<figcaption class="sub">${g.n}（合計 ${c.t}ml）</figcaption></figure>`:"";
+    const opts=["ベース酒","リキュール","割り材"].map(k=>`<optgroup label="${k}">${I.map((x,i)=>x[1]===k?`<option value="${i}">${x[0]}</option>`:"").join("")}</optgroup>`).join("");
+    view.innerHTML=modeBar()+`<div class="box"><div class="sub">お題</div><h2 style="margin:0">${t.name}</h2><p class="sub" style="margin:4px 0 0">${t.desc}</p>
+    ${GM.lv==="easy"?`<p style="margin:8px 0 0;font-size:14px">ヒント：材料は「${t.rows.map(r=>I[r.i][0]).join("」「")}」です（分量はヒントなし）。</p>`:""}</div>
+    <div class="box"><h2>材料と分量</h2>${fig}
+    ${rows.map((r,k)=>`<div class="r"><span class="sw" style="background:${I[r.i][3]}"></span><span class="n">${I[r.i][0]}</span><button class="st" data-gm="${k}" aria-label="減らす">−</button><input class="mlin" type="number" inputmode="numeric" min="0" max="500" step="5" value="${r.ml}" data-gi="${k}" aria-label="ml"><button class="st" data-gp2="${k}" aria-label="増やす">＋</button><button class="x" data-gd="${k}" aria-label="削除">×</button></div>`).join("")||`<p class="empty">材料を追加してください。</p>`}
+    <div class="row" style="margin-top:10px"><select id="gsel" aria-label="材料">${opts}</select><button class="btn ghost" id="gadd">材料を追加</button></div></div>
+    <div class="box"><h2>作り方</h2><div class="row">${["build","stir","shake","top"].map(k=>`<button class="chip" aria-pressed="${GM.me===k}" data-gme="${k}">${MTD[k].n}</button>`).join("")}</div>
+    <h2>グラス</h2><div class="row">${Object.keys(GLS).map(k=>`<button class="chip" aria-pressed="${GM.gl===k}" data-ggl="${k}">${GLS[k].n}</button>`).join("")}</div></div>
+    <div class="row"><button class="btn" id="gsubmit" ${rows.length&&GM.me&&GM.gl?"":"disabled"}>提出して採点する</button><button class="btn ghost" id="gquit">やめる</button></div>`;
+  }else{
+    const t=GPOOL[GM.t],r=GM.res,bs=gBest()[t.name];
+    const rk=r.total>=95?["S","パーフェクト！お手本どおりです。"]:r.total>=85?["A","とても近いです。"]:r.total>=70?["B","惜しい！分量を見直してみましょう。"]:r.total>=50?["C","もう少し。材料や分量を確認しましょう。"]:["D","もう一度、レシピを復習して挑戦しましょう。"];
+    const mk=s=>s>=1?"◎":s>=0.6?"○":s>0?"△":"×";
+    view.innerHTML=modeBar()+`<div class="box" style="text-align:center"><div class="sub">${t.name}</div><div class="serif" style="font-size:56px;font-weight:800;color:var(--accent);line-height:1.2">${r.total}<span style="font-size:20px">点</span></div><div><b>ランク ${rk[0]}</b>　${rk[1]}</div><div class="sub">ベスト：${bs}点</div></div>
+    <div class="box"><h2>採点の内訳</h2><table class="gt"><tr><th>材料</th><th>お手本</th><th>あなた</th><th></th></tr>${r.det.map(d=>`<tr><td>${d.n}</td><td>${d.T}ml</td><td>${d.p}ml</td><td>${mk(d.sc)}</td></tr>`).join("")}</table>
+    ${r.extra.length?`<p class="sub" style="margin:8px 0 0">お手本にない材料：${r.extra.map(x=>I[x.i][0]).join("、")}（減点）</p>`:""}
+    <p style="margin:10px 0 0;font-size:14px">作り方：あなた「${MTD[GM.me].n}」／お手本「${MTD[r.ta.me].n}」 ${r.meOK?"◎":"×"}<br>グラス：あなた「${GLS[GM.gl].n}」／お手本「${GLS[r.ta.gl].n}」 ${r.glOK?"◎":"×"}</p>
+    <p class="sub" style="margin:6px 0 0">度数：あなた ${calc(GM.rows).abv.toFixed(1)}%／お手本 ${calc(t.rows).abv.toFixed(1)}%</p></div>
+    <div class="box"><h2>お手本の作り方</h2>${adv(t.rows)}</div>
+    <div class="row"><button class="btn" id="gretry">もう一度</button><button class="btn ghost" id="gnext">別のお題</button><button class="btn ghost" id="gback2">お題を選ぶ</button></div>`;
+  }
+  bindMode();gmBind();
+}
+function gmBind(){
+  const q=s=>document.querySelector(s),all=(s,f)=>document.querySelectorAll(s).forEach(f);
+  all("[data-lv]",b=>b.onclick=()=>{GM.lv=b.dataset.lv;gmView()});
+  all("[data-gt]",b=>b.onclick=()=>gmStart(+b.dataset.gt));
+  if(q("#grand"))q("#grand").onclick=()=>gmStart(Math.floor(Math.random()*GPOOL.length));
+  all("[data-gm]",b=>b.onclick=()=>{const r=GM.rows[+b.dataset.gm];r.ml=Math.max(0,r.ml-5);gmView()});
+  all("[data-gp2]",b=>b.onclick=()=>{GM.rows[+b.dataset.gp2].ml+=5;gmView()});
+  all("[data-gd]",b=>b.onclick=()=>{GM.rows.splice(+b.dataset.gd,1);gmView()});
+  all("[data-gi]",e=>e.onchange=()=>{GM.rows[+e.dataset.gi].ml=Math.max(0,Math.min(500,+e.value||0));gmView()});
+  all("[data-gme]",b=>b.onclick=()=>{GM.me=b.dataset.gme;gmView()});
+  all("[data-ggl]",b=>b.onclick=()=>{GM.gl=b.dataset.ggl;gmView()});
+  if(q("#gadd"))q("#gadd").onclick=()=>{const i=+q("#gsel").value,ex=GM.rows.find(r=>r.i===i);if(ex)ex.ml+=15;else GM.rows.push({i,ml:I[i][1]==="割り材"?60:30});gmView()};
+  if(q("#gsubmit"))q("#gsubmit").onclick=()=>{const t=GPOOL[GM.t];GM.res=gmScore(t,GM.rows.filter(r=>r.ml>0),GM.me,GM.gl);gSetBest(t.name,GM.res.total);GM.stage="result";gmView();window.scrollTo(0,0)};
+  if(q("#gquit"))q("#gquit").onclick=()=>{GM.stage="pick";gmView()};
+  if(q("#gretry"))q("#gretry").onclick=()=>gmStart(GM.t);
+  if(q("#gnext"))q("#gnext").onclick=()=>{let k;do{k=Math.floor(Math.random()*GPOOL.length)}while(k===GM.t);gmStart(k)};
+  if(q("#gback2"))q("#gback2").onclick=()=>{GM.stage="pick";gmView()};
+}
+// ===== ウイスキー学習 =====
+const WHH=[
+["1494年","スコットランドに、蒸溜の記録が残る","財務記録に、修道士ジョン・コーアが王の命令で「アクア・ヴィテ（命の水）」を造るため、麦芽8ボルを受け取ったと記されています。ウイスキーの語源は、ゲール語で「命の水」を意味する言葉です。","「ウイスキーは、『命の水』という意味の言葉が語源なんですよ」"],
+["1644年","最初の酒税","スコットランドで、蒸溜酒に初めて税がかけられました。",""],
+["1700年代","重税と密造","税や規制が重くなり、無免許の密造が盛んになりました。いまの蒸溜所の多くが、かつての密造の場所に建っていると言われます。",""],
+["1790年代","アメリカのウイスキー反乱","連邦政府のウイスキー税に農民が反発しました（1794年に鎮圧）。農民や蒸溜業者が西へ移り、のちのバーボンの土台になったとされます。",""],
+["1823年","酒税法で、合法の蒸溜所が増える","免許を取れば合法的に蒸溜できるようになり、現代のスコッチの産業の土台ができました。",""],
+["1830〜31年","連続式蒸溜機","イーニアス・コフィーが改良した連続式蒸溜機で、軽やかなグレーンウイスキーを大量に造れるようになりました。年は、資料により1830年とも1831年とも書かれます。",""],
+["1860年","ブレンデッドの誕生","アンドリュー・アッシャー社が、モルトとグレーンを混ぜて、軽くて飲みやすいウイスキーを造りました。スコッチが世界に広がるきっかけになります。","「ブレンデッドは、飲みやすさを求めて生まれたんですよ」"],
+["1918年","竹鶴政孝がスコットランドへ","摂津酒造の社員だった竹鶴政孝が、本格的なウイスキー造りを学ぶためにスコットランドへ渡りました。「日本のウイスキーの父」と呼ばれます。",""],
+["1920〜1933年","アメリカの禁酒法","酒の製造・販売が禁じられた時代で、バーボンの蒸溜所の多くが操業を止めました。",""],
+["1923年","山崎蒸溜所の建設が始まる","鳥井信治郎が、日本初のモルトウイスキー蒸溜所を京都の山崎に建て始めました（操業は1924年とされます）。",""],
+["1929年","日本初のウイスキー発売","サントリー白札が発売されました。日本で造られた最初のウイスキーです。",""],
+["1934年","余市蒸溜所","竹鶴政孝がサントリーを離れ、北海道の余市に蒸溜所をつくりました（のちのニッカウヰスキー）。",""],
+["1964年","バーボンが法律で定義される","アメリカ議会が、バーボンを「アメリカ固有の製品」と宣言し、原料や熟成のルールが決まりました。","「バーボンは、ケンタッキー産に限らないんですよ」"],
+["2021年","ジャパニーズウイスキーの表示基準","日本の洋酒メーカーの団体が、「ジャパニーズウイスキー」と名乗れる条件を定め、4月から施行しました（3年の移行期間つき）。",""]
+];
+const WS=[
+["シングルモルト","ひとつの蒸溜所で、大麦麦芽だけから単式蒸溜器で造ったモルトウイスキー。蒸溜所の個性がはっきり出ます。"],
+["ブレンデッド","モルトとグレーンを混ぜて、バランスよく仕上げたもの。軽やかで飲みやすく、広く飲まれています。"],
+["グレーンウイスキー","トウモロコシや小麦などを原料に、連続式蒸溜機で造ります。すっきりと軽い味わいです。"],
+["バーボン","アメリカ産。トウモロコシが51%以上で、甘くバニラのような香りが特徴です。"],
+["ライ","ライ麦が51%以上のアメリカのウイスキー。スパイシーで、カクテルに向きます。"],
+["テネシー","テネシー州産。熟成の前に、サトウカエデの炭でろ過する工程が特徴です（ジャックダニエルが代表）。"],
+["アイリッシュ","アイルランド産。穏やかで軽い味わいの銘柄が多く、3回蒸溜のものもあります。"],
+["カナディアン","カナダ産。軽やかで飲みやすい傾向があります。"],
+["ジャパニーズ","日本産。繊細でバランスのとれた味わい。日本のミズナラ樽を使うこともあります。"]
+];
+const WR=[
+["スペイサイド","蒸溜所が最も多く集まる地域。フルーティで華やか、甘みのあるものが多い。"],
+["ハイランド","広い地域で、味わいは幅広い。"],
+["ローランド","軽やかで、やわらかい味わいの傾向。"],
+["アイラ","アイラ島。ピート（泥炭）の煙の香りが強く、スモーキー。ラフロイグなどが有名。"],
+["キャンベルタウン","かつて多くの蒸溜所があった港町。塩気のある、力強い味わいと言われます。"]
+];
+const WL=[
+["スコッチ","スコットランドで蒸溜・熟成し、オーク樽で3年以上寝かせ、瓶詰めは40%以上。"],
+["バーボン","アメリカ産。トウモロコシ51%以上、内側を焦がした新品のオーク樽で熟成。蒸溜は80%以下、樽に入れるときは62.5%以下、瓶詰めは40%以上。2年以上熟成したものは「ストレート」と呼べます。ケンタッキー産とは限りません。"],
+["ジャパニーズ（業界の自主基準）","日本国内で糖化・発酵・蒸溜し、700L以下の木樽で日本国内で3年以上熟成。日本で瓶詰めし、40%以上。2021年4月から施行（3年の移行期間つき）です。"]
+];
+const WP=[
+["麦芽づくり","大麦に水を含ませて発芽させ、乾燥させます。ピート（泥炭）を焚いて乾燥させると、スモーキーな香りが付きます。"],
+["糖化・発酵","麦芽を砕いてお湯と混ぜ、糖を取り出します（糖化）。酵母で発酵させ、ビールのようなもろみにします。"],
+["蒸溜","スコッチのモルトは、単式蒸溜器で2回蒸溜するのが基本。グレーンは連続式蒸溜機を使います。"],
+["熟成","樽の中で寝かせます。年数と、樽の種類（バーボン樽、シェリー樽、ミズナラ樽など）が味を決めます。熟成中に蒸発する分は「天使の分け前」です。"],
+["ブレンド・瓶詰め","複数の原酒を混ぜて味をそろえ、加水して度数を調整し、瓶に詰めます。"]
+];
+const WD=[
+["ストレート","そのまま常温で。香りと味をそのまま味わいます。"],
+["ロック","大きめの氷を入れます。冷えながら、少しずつ味わいが変わります。"],
+["水割り","ウイスキーと水を、1対2〜2.5が目安。食事に合わせやすい飲み方です。"],
+["ハーフロック","ウイスキーと水を1対1にして、氷を入れます。"],
+["トワイスアップ","ウイスキーと常温の水を1対1で。香りが開くので、テイスティングに向きます。"],
+["ハイボール","ウイスキー1に対して、炭酸水3〜4が目安。氷とグラスをよく冷やすのがコツです。"]
+];
+const WCK=[
+["ハイボール","ウイスキー45ml／ソーダ135〜150ml","氷を入れたグラスにウイスキーを注ぎ、冷えたソーダを氷に当てずそっと注いで、縦に1回だけ混ぜる（ビルド）","ハイボールグラス","レモンピール（好みで）","氷とグラスをしっかり冷やすと、炭酸が長持ちします。",[["ウイスキー",45],["ソーダ",135]]],
+["オールド・ファッションド","ウイスキー45ml／砂糖1つ／ビターズ2ダッシュ／水少々","グラスの中で砂糖にビターズと水を加えてつぶし、氷とウイスキーを入れて混ぜる（ビルド）","ロックグラス","オレンジピール","名前は「昔ながらの」という意味。古くからあるカクテルのひとつです。",null],
+["マンハッタン","ウイスキー（ライかバーボン）50ml／スイートベルモット20ml／ビターズ1ダッシュ","氷と一緒に静かに混ぜて冷やし、グラスに注ぐ（ステア）","カクテルグラス","チェリー","ニューヨークのマンハッタンに由来すると言われます（諸説）。「つくる」画面では、ビターズなしで試せます。",[["ウイスキー",50],["スイートベルモット",20]]],
+["ロブ・ロイ","スコッチ45ml／スイートベルモット25ml／ビターズ2ダッシュ","氷と一緒に静かに混ぜて冷やし、グラスに注ぐ（ステア）","カクテルグラス","チェリーまたはレモンピール","マンハッタンのウイスキーを、スコッチに替えた形です。",[["ウイスキー",45],["スイートベルモット",25]]],
+["ウイスキー・サワー","ウイスキー45ml／レモンジュース20ml／シロップ10ml","シェイカーで十分に冷やして注ぐ（シェイク）","カクテルグラスまたはロックグラス","レモン、チェリー","「サワー」は、お酒に酸味と甘みを合わせるカクテルの型です。",[["ウイスキー",45],["レモンジュース",20],["シュガーシロップ",10]]],
+["ミント・ジュレップ","バーボン60ml／ミントの葉／シロップ10ml前後","グラスでミントを軽くつぶし、バーボンとシロップを加え、クラッシュドアイスを詰めて混ぜる（ビルド）","ジュレップカップまたはロックグラス","ミント","アメリカのケンタッキー・ダービーの定番として知られます。",null]
+];
+const SUBJ={
+  gin:{n:"ジン",H:GH,T:[["スタイル",GS],["法律上の定義",GL],["製法",GP],["ボタニカル",GB]],C:GCK},
+  whisky:{n:"ウイスキー",H:WHH,T:[["種類",WS],["スコッチの産地",WR],["法律上の定義",WL],["造り方",WP],["飲み方",WD]],C:WCK}
+};
+const SUBJ_OF={"ジン":"gin","ウイスキー":"whisky"};
+let gsubj="gin";
+// ===== レシピ画面に出す、ジン・ウイスキーのカクテル =====
+const GX=GCK.filter(c=>!PRE.some(p=>p.name===c[0]));
+const WX=WCK.filter(c=>!PRE.some(p=>p.name===c[0]));
+const recMore=c=>`<div class="sub" style="margin-top:6px">作り方：${c[2]}</div><div class="sub">グラス：${c[3]}・飾り：${c[4]}</div><div class="tip">${c[5]}</div>`;
+const moreFor=n=>{const c=GCK.concat(WCK).find(x=>x[0]===n);return c?recMore(c):""};
+const xcard=(c,t,k)=>`<div class="box item"><div><h3>${c[0]}</h3><div class="sub">${c[1]}</div>${recMore(c)}</div>${c[6]?`<div style="display:flex;flex-direction:column;gap:6px"><button class="btn" data-l="${t}${k}">この味を試す</button></div>`:""}</div>`;
 function lib(){
   const ks=["すべて","ベース酒","リキュール","割り材"];
   view.innerHTML=gForm()+`<div class="row">${ks.map(k=>`<button class="chip" aria-pressed="${k===kind}" data-k="${k}">${k}</button>`).join("")}</div>`+
-  I.map((x,i)=>({x,i})).filter(o=>kind==="すべて"||o.x[1]===kind).map(({x,i})=>`<div class="box item">${pic(i,"thumb")}<div><h3>${x[0]}</h3><div class="sub">${x[1]}・${x[2]?"度数 "+x[2]+"%":"ノンアルコール"}</div><p>${x[7]}</p>${B.some(b=>b.cat===x[0])?`<div class="sub" style="margin-bottom:6px">マイボトル ${B.filter(b=>b.cat===x[0]).length}本</div>`:""}<div class="meters">${meter("甘さ",x[4])}${meter("酸味",x[5])}${meter("苦味",x[6])}</div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn" data-a="${i}">入れてみる</button><button class="btn ghost" data-bt="${i}">ボトル登録</button>${x[0]==="ジン"?`<button class="learn" data-gin="1">ジンを学ぶ →<span>歴史・種類と製法・カクテル・クイズ</span></button>`:""}${x[8]?`<button class="btn ghost" data-le="${i}">編集</button><button class="btn ghost" data-ld="${i}">${delLid===x[8]?"もう一度押して削除":"削除"}</button>`:""}</div></div>`).join("");
+  I.map((x,i)=>({x,i})).filter(o=>kind==="すべて"||o.x[1]===kind).map(({x,i})=>`<div class="box item">${pic(i,"thumb")}<div><h3>${x[0]}</h3><div class="sub">${x[1]}・${x[2]?"度数 "+x[2]+"%":"ノンアルコール"}</div><p>${x[7]}</p>${B.some(b=>b.cat===x[0])?`<div class="sub" style="margin-bottom:6px">マイボトル ${B.filter(b=>b.cat===x[0]).length}本</div>`:""}<div class="meters">${meter("甘さ",x[4])}${meter("酸味",x[5])}${meter("苦味",x[6])}</div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn" data-a="${i}">入れてみる</button><button class="btn ghost" data-bt="${i}">ボトル登録</button>${SUBJ_OF[x[0]]?`<button class="learn" data-gin="${SUBJ_OF[x[0]]}">${x[0]}を学ぶ →<span>歴史・種類と製法・カクテル</span></button>`:""}${x[8]?`<button class="btn ghost" data-le="${i}">編集</button><button class="btn ghost" data-ld="${i}">${delLid===x[8]?"もう一度押して削除":"削除"}</button>`:""}</div></div>`).join("");
   document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{kind=b.dataset.k;msg="";lib()});
   document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{add(+b.dataset.a);tab="make";msg="材料に追加しました。";render()});
   document.querySelectorAll("[data-bt]").forEach(b=>b.onclick=()=>{F={...blank(),cat:I[+b.dataset.bt][0]};tab="bot";msg="";render()});
-  document.querySelectorAll("[data-gin]").forEach(b=>b.onclick=()=>{tab="gin";gsub="hist";msg="";render();window.scrollTo(0,0)});
+  document.querySelectorAll("[data-gin]").forEach(b=>b.onclick=()=>{gsubj=b.dataset.gin;tab="gin";gsub="hist";msg="";render();window.scrollTo(0,0)});
   gBind();
 }
 function reco(){
@@ -366,9 +530,9 @@ function reco(){
   $("#reco").innerHTML=sc.map((o,k)=>`<button data-p="${PRE.indexOf(o.p)}"><b>${o.p.name}</b> <span class="sub">一致度 ${o.m}%・${o.p.desc}</span></button>`).join("");
   document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{M=PRE[+b.dataset.p].rows.map(r=>({...r}));name=PRE[+b.dataset.p].name;msg="レシピを読み込みました。量を変えて自分好みに。";make()});
 }
-function make(){
+function makeFree(){
   const c=calc(M),ref=Math.max(c.t,150);
-  view.innerHTML=`<div class="box"><h2>好みから探す</h2>
+  view.innerHTML=modeBar()+`<div class="box"><h2>好みから探す</h2>
   ${AX.map((a,k)=>`<label class="sl">${a}<input type="range" min="0" max="5" step="0.5" value="${T[k]}" data-s="${k}" aria-label="${a}"><span id="sv${k}">${T[k]}</span></label>`).join("")}
   <div class="reco" id="reco"></div></div>
   <div class="box"><h2>あなたのカクテル</h2>
@@ -382,6 +546,7 @@ function make(){
   ${M.length?`<div class="row"><input type="text" id="nm" placeholder="カクテルの名前" value="${name}" maxlength="20" aria-label="名前"><button class="btn" id="sv">レシピに保存</button><button class="btn ghost" id="clr">空にする</button></div>`:""}
   <p class="msg" role="status">${msg}</p></div>${guide()}`;
   reco();
+  bindMode();
   document.querySelectorAll("[data-s]").forEach(s=>s.oninput=()=>{T[+s.dataset.s]=+s.value;$("#sv"+s.dataset.s).textContent=s.value;reco()});
   document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const r=M[+b.dataset.m];r.ml=Math.max(5,r.ml-5);msg="";make()});
   document.querySelectorAll(".st[data-p]").forEach(b=>b.onclick=()=>{M[+b.dataset.p].ml+=5;msg="";make()});
@@ -393,11 +558,13 @@ function make(){
 }
 function rec(){
   const mine=load();
-  const card=(n,d,rows,extra,k)=>{const c=calc(rows);return`<div class="box item"><div><h3>${n}</h3><div class="sub">${d||""}${d?"・":""}度数 ${c.abv.toFixed(1)}%・${rows.map(r=>I[r.i][0]+" "+r.ml+"ml").join("、")}</div><div class="sub">作り方：${advLabel(rows)}</div><div class="meters" style="margin-top:6px">${AX.map((a,j)=>meter(a,c.tp[j])).join("")}</div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn" data-l="${extra}${k}">この味を試す</button>${extra==="u"?`<button class="btn ghost" data-x="${k}">削除</button>`:""}</div></div>`};
+  const card=(n,d,rows,extra,k,more)=>{const c=calc(rows);return`<div class="box item"><div><h3>${n}</h3><div class="sub">${d||""}${d?"・":""}度数 ${c.abv.toFixed(1)}%・${rows.map(r=>I[r.i][0]+" "+r.ml+"ml").join("、")}</div><div class="sub">作り方：${advLabel(rows)}</div><div class="meters" style="margin-top:6px">${AX.map((a,j)=>meter(a,c.tp[j])).join("")}</div>${more||""}</div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn" data-l="${extra}${k}">この味を試す</button>${extra==="u"?`<button class="btn ghost" data-x="${k}">削除</button>`:""}</div></div>`};
   view.innerHTML=`<h2>マイレシピ</h2>${mine.length?mine.map((m,k)=>card(m.name,"",m.rows.map(r=>({i:idx(r[0]),ml:r[1]})).filter(r=>r.i>=0),"u",k)).join(""):`<p class="empty">保存したカクテルはまだありません。「つくる」で作って保存しましょう。</p>`}
-  <h2 style="margin-top:20px">定番レシピ</h2>${PRE.map((p,k)=>card(p.name,p.desc,p.rows,"p",k)).join("")}`;
+  <h2 style="margin-top:20px">定番レシピ</h2>${PRE.map((p,k)=>card(p.name,p.desc,p.rows,"p",k,moreFor(p.name))).join("")}
+  <h2 style="margin-top:20px">ジンのカクテル</h2>${GX.map((c,k)=>xcard(c,"g",k)).join("")}
+  <h2 style="margin-top:20px">ウイスキーのカクテル</h2>${WX.map((c,k)=>xcard(c,"w",k)).join("")}`;
   document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{const t=b.dataset.l[0],k=+b.dataset.l.slice(1);
-    if(t==="p"){M=PRE[k].rows.map(r=>({...r}));name=PRE[k].name}else{const m=mine[k];M=m.rows.map(r=>({i:idx(r[0]),ml:r[1]})).filter(r=>r.i>=0);name=m.name}
+    if(t==="p"){M=PRE[k].rows.map(r=>({...r}));name=PRE[k].name}else if(t==="g"||t==="w"){const c=(t==="g"?GX:WX)[k];M=c[6].map(r=>({i:idx(r[0]),ml:r[1]}));name=c[0]}else{const m=mine[k];M=m.rows.map(r=>({i:idx(r[0]),ml:r[1]})).filter(r=>r.i>=0);name=m.name}
     tab="make";msg="読み込みました。量を変えて自分好みに。";render()});
   document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{mine.splice(+b.dataset.x,1);save(mine);rec()});
 }
